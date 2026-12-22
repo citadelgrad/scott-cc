@@ -8,6 +8,7 @@ license: MIT
 metadata:
   category: discipline
   triggers: [overcomplication, over-engineering, surgical-changes, simplicity-first, hidden-assumptions, LLM-mistakes, YAGNI, speculative-code, scope-creep, unnecessary-abstraction, code-review, goal-driven]
+disable-model-invocation: true
 ---
 
 # Karpathy Guidelines

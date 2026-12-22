@@ -13,6 +13,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [code-review, code-health, google-standard, mentoring]
+disable-model-invocation: true
 ---
 
 # Google Standard of Code Review

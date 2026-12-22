@@ -8,6 +8,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [subagent, delegation, fork, context-pollution, noisy-output, worktree, parallel-work, multi-file-edit, build-logs, verbose-output]
+disable-model-invocation: true
 ---
 
 # Delegate First

@@ -1,6 +1,7 @@
 ---
 description: Look up OWASP security cheatsheets by topic
 model: haiku
+disable-model-invocation: true
 ---
 
 # Security Cheatsheet Lookup

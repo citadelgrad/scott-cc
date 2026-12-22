@@ -12,6 +12,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [code-review, java, c++, csharp, ruby, php, polyglot]
+disable-model-invocation: true
 ---
 
 # Polyglot Idiom Review

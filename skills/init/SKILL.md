@@ -16,6 +16,7 @@ uses:
     - beads (bd init)
     - direnv
     - pre-commit
+disable-model-invocation: true
 ---
 
 # Project Init
@@ -126,7 +127,6 @@ Available skills for common workflows:
   /scott-cc:pas-pipeline    — run, resume, and manage PAS AI pipelines
   /scott-cc:reck-factory    — register repos and run tasks in the software factory
   /scott-cc:c4-diagram      — generate C4 architecture diagrams with Mermaid
-  /scott-cc:cli-design      — design or audit CLIs for agent compatibility
 ```
 
 Only list skills that are relevant to the project type detected in Step 1:

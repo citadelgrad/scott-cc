@@ -2,6 +2,7 @@
 name: gha
 description: Debug failing GitHub Actions runs and audit workflow YAML. Fetches logs via gh CLI, analyzes errors, suggests fixes.
 allowed-tools: Bash, Read, Edit, Glob, Grep, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /gha — GitHub Actions Debugger

@@ -6,6 +6,7 @@ description: >-
 metadata:
   category: reference
   triggers: [skillopt, learned-preferences, agent-procedures, session-habits]
+disable-model-invocation: true
 ---
 
 # skillopt-sleep-learned

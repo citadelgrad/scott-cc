@@ -8,6 +8,7 @@ license: MIT
 metadata:
   category: analysis
   triggers: [emergence, emergent-behavior, feedback-loop, self-organization, adaptation, resilience, decentralized-intelligence, complex-adaptive-system]
+disable-model-invocation: true
 ---
 
 # Emergent Behavior Analysis

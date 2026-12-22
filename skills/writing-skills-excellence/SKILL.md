@@ -10,6 +10,7 @@ metadata:
   triggers: [skill-creation, skill-improvement, SKILL.md, agent-skills, skill-structure, skill-quality]
   source: community
   date_added: "2026-02-27"
+disable-model-invocation: true
 ---
 
 # Writing Skills (Excellence)

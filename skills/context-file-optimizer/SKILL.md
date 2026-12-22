@@ -9,6 +9,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [CLAUDE.md, AGENTS.md, cursorrules, windsurfrules, copilot-instructions, context-file, agent-instructions, token-optimization, context-bloat, context-audit, verbose-context, context-cost]
+disable-model-invocation: true
 ---
 
 # Context File Optimizer

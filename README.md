@@ -43,7 +43,7 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 |------|------:|-------|
 | Commands | 9 | `delegate-first`, `gha`, `handoff`, `security-cheatsheet`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
 | Agents | 7 | `api-debugger`, `backend-architect`, `deep-research-agent`, `frontend-architect`, `refactoring-expert`, `requirements-analyst`, `system-architect` |
-| Skills | 31 | `init`, `acceptance-criteria`, `beads`, `cli-design`, `delegate-first`, `grill-me`, `adversarial-reviewer`, `tdd`, `python-simplifier`, `typescript-simplifier`, `go-simplifier`, `rust-simplifier`, `swift-simplifier`, `karpathy-guidelines`, `property-based-testing`, `verified-implementation`, `context7`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `skillopt-sleep-learned`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
+| Skills | 24 | `init`, `acceptance-criteria`, `beads`, `delegate-first`, `grill-me`, `adversarial-reviewer`, `tdd`, `karpathy-guidelines`, `property-based-testing`, `verified-implementation`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `skillopt-sleep-learned`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
 | Hooks | 6 | `terminal-bell` (Stop), `toon-post-hook` (PostToolUse), `prefer-modern-tools` (PreToolUse), `data-layer-guard` (PreToolUse), `post-compaction` (SessionStart after compact/clear), `review-panel-session-identity` (SessionStart) |
 | Templates | 3 | `.pre-commit-config.yaml`, `CLAUDE.md`, `AGENTS.md` |
 | Sub-plugins | 9 | `beads-epic-builder`, `browser-automation`, `research-tools`, `security-suite`, `performance-optimization`, `mutation-testing`, `review-panel`, `variant-explorer`, `triage` |
@@ -106,12 +106,6 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 
 | Skill | Description |
 |-------|-------------|
-| `python-simplifier` | Simplifies and refines Python code for clarity, consistency, and maintainability. Applies KISS principles, Pythonic patterns, and framework best practices. Use when reviewing or refactoring Python code. |
-| `typescript-simplifier` | Simplifies and refines TypeScript/JavaScript code for clarity, consistency, and maintainability. Applies KISS principles, modern ES features, and framework best practices. Use when reviewing or refactoring TS/JS code. |
-| `go-simplifier` | Simplifies Go code using idiomatic error handling, interfaces, concurrency patterns, and standard-library conventions. |
-| `rust-simplifier` | Simplifies Rust code using idiomatic ownership, error handling, traits, iterators, and concurrency patterns. |
-| `swift-simplifier` | Simplifies Swift code using idiomatic optionals, protocols, value semantics, concurrency, and API design. |
-| `cli-design` | Design patterns and conventions for building agent-compatible CLI tools. Covers flag design, output formatting, exit codes, and composability with AI-driven workflows. |
 | `delegate-first` | Keep the parent conversation clean by forking noisy implementation, validation, and multi-file work to sub-agents. |
 | `grill-me` | Socratically stress-test requirements, architecture, edge cases, failure modes, and trade-offs before execution; emits a required risk matrix. |
 | [`adversarial-reviewer`](skills/adversarial-reviewer/README.md) | Evidence-based falsification review: validate candidate defects against known controls, separate evidence from severity, and fail closed on unsupported or stale claims. |
@@ -124,7 +118,6 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 
 | Skill | Description |
 |-------|-------------|
-| `context7` | Retrieve up-to-date documentation for any software library or framework via the Context7 API. Use instead of relying on potentially outdated training data. |
 | `context-file-optimizer` | Audit and rewrite `AGENTS.md`, `CLAUDE.md`, and other AI agent context files to be minimal and effective. Based on research-backed principles: verbose context files hurt performance (−2 to −3%) while minimal, tooling-focused files improve it (+4%). |
 | `c4-diagram` | Generate C4 architecture diagrams using standard Mermaid `flowchart` syntax. Covers Context, Container, and Component levels with short labels, companion legend tables, and sequence diagrams for runtime behavior. Never uses the broken C4 Mermaid plugin. |
 

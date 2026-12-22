@@ -9,6 +9,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [blog-post, engineering-writing, postmortem, retrospective, TIL, short-post, thread, first-person]
+disable-model-invocation: true
 ---
 
 # Writing About Engineering

@@ -11,6 +11,7 @@ metadata:
   triggers: [systems-thinking, stocks-and-flows, feedback-loops, reinforcing-loop, balancing-loop, leverage-points, system-archetypes, tragedy-of-commons, policy-resistance, shifting-the-burden, root-cause-structure, Donella-Meadows]
 sources:
   - "Meadows, Donella H. Thinking in Systems: A Primer. Chelsea Green Publishing, 2008."
+disable-model-invocation: true
 ---
 
 # Thinking in Systems

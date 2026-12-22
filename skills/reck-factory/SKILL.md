@@ -8,6 +8,7 @@ license: MIT
 metadata:
   category: reference
   triggers: [reck, reckoner, reck-task, reck-add, reck-schedule, software-factory, container-tasks, repo-registration, background-pipeline, reck-doctor]
+disable-model-invocation: true
 ---
 
 # Reck Software Factory

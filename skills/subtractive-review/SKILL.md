@@ -16,6 +16,7 @@ metadata:
   sources:
     - "Adams, Converse, Hales & Klotz, 'People systematically overlook subtractive changes', Nature 592, 258–261 (2021)"
     - "Leidy Klotz, Subtract: The Untapped Science of Less (2021)"
+disable-model-invocation: true
 ---
 
 # Subtractive Review

@@ -23,11 +23,6 @@
       "title": "Code Quality",
       "description": "Simplify, test, and enforce coding standards across supported languages.",
       "skills": [
-        "python-simplifier",
-        "typescript-simplifier",
-        "go-simplifier",
-        "rust-simplifier",
-        "swift-simplifier",
         "tdd",
         "property-based-testing",
         "karpathy-guidelines",
@@ -51,9 +46,7 @@
       "title": "Dev Tools",
       "description": "Work faster with modern CLI tools, documentation lookup, and context management.",
       "skills": [
-        "cli-design",
         "delegate-first",
-        "context7",
         "context-file-optimizer",
         "skillopt-sleep-learned"
       ]

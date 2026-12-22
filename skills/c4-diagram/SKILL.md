@@ -12,6 +12,7 @@ metadata:
 sources:
   - https://c4model.com/
   - https://mermaid.js.org/syntax/flowchart.html
+disable-model-invocation: true
 ---
 
 # C4 Architecture Diagrams

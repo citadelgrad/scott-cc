@@ -15,6 +15,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [code-review, structural-review, simplification, thermo-nuclear]
+disable-model-invocation: true
 ---
 
 # Thermo-Nuclear Code Quality Review

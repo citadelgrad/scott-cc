@@ -9,6 +9,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [property-based, hypothesis, fast-check, proptest, invariants, round-trip, fuzz-testing, edge-cases, serialization]
+disable-model-invocation: true
 ---
 
 # Property-Based Testing

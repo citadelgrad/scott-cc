@@ -7,6 +7,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [pas, pas-run, pas-launch, pas-generate, dot-pipeline, pipeline-budget, pipeline-resume, model-selection, subscription-detection]
+disable-model-invocation: true
 ---
 
 # PAS Pipeline Management

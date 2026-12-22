@@ -16,6 +16,7 @@ license: MIT
 metadata:
   category: technique
   triggers: [code-review, concurrency, race-condition, deadlock, atomicity, toctou]
+disable-model-invocation: true
 ---
 
 # Concurrency & Atomicity Review
