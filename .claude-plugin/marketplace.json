@@ -13,7 +13,7 @@
       "name": "scott-cc",
       "source": "./",
       "description": "Core development tools with 9 commands, 7 AI agents, 24 skills, 5 hooks, and 2 stored templates producing 3 project artifacts",
-      "version": "5.12.0",
+      "version": "5.13.0",
       "author": {
         "name": "Scott Nixon"
       },
@@ -101,7 +101,7 @@
       "name": "variant-explorer",
       "source": "./plugins/variant-explorer",
       "description": "Parallel blind-builder variant exploration: spawns N isolated implementations against a spec + acceptance criteria, judges them against AC conformance, TASTE.md, and simplicity, and produces a ranked shortlist",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Scott Nixon"
       },
