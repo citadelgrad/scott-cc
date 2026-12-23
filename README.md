@@ -3,7 +3,7 @@
 > Beads coordination: [current architecture/status](docs/beads-architecture-status.md). Advanced-runtime release remains **REJECT**; no default-profile promotion. Historical planning sources are provenance, not current guidance.
 > For the review split and the scope of old release receipts, see [PR #8 split](docs/pr8-review-split.md).
 
-Portable agent skills plus a modular Claude Code plugin suite for productive development. The core plugin provides **9 slash commands**, **7 specialized AI agents**, **31 skills**, **6 hooks**, and **2 stored templates that produce 3 project artifacts**. Specialized sub-plugins add beads epic workflows, browser automation, mutation testing, multi-persona code review, and more.
+Portable agent skills plus a modular Claude Code plugin suite for productive development. The core plugin provides **9 slash commands**, **7 specialized AI agents**, **24 skills**, **5 hooks**, and **2 stored templates that produce 3 project artifacts**. Specialized sub-plugins add beads epic workflows, browser automation, mutation testing, multi-persona code review, and more.
 
 Created and maintained by **Scott Nixon ([@citadelgrad](https://github.com/citadelgrad))**. See [Skill Authorship and Provenance](SKILL-AUTHORSHIP.md) for the per-skill inventory and [review-panel credits](plugins/review-panel/CREDITS.md) for original creators of vendored and adopted work.
 
@@ -44,7 +44,7 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 | Commands | 9 | `delegate-first`, `gha`, `handoff`, `security-cheatsheet`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
 | Agents | 7 | `api-debugger`, `backend-architect`, `deep-research-agent`, `frontend-architect`, `refactoring-expert`, `requirements-analyst`, `system-architect` |
 | Skills | 24 | `init`, `acceptance-criteria`, `beads`, `delegate-first`, `grill-me`, `adversarial-reviewer`, `tdd`, `karpathy-guidelines`, `property-based-testing`, `verified-implementation`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `skillopt-sleep-learned`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
-| Hooks | 6 | `terminal-bell` (Stop), `toon-post-hook` (PostToolUse), `prefer-modern-tools` (PreToolUse), `data-layer-guard` (PreToolUse), `post-compaction` (SessionStart after compact/clear), `review-panel-session-identity` (SessionStart) |
+| Hooks | 5 | `toon-post-hook` (PostToolUse), `prefer-modern-tools` (PreToolUse), `data-layer-guard` (PreToolUse), `post-compaction` (SessionStart after compact/clear), `review-panel-session-identity` (SessionStart) |
 | Templates | 3 | `.pre-commit-config.yaml`, `CLAUDE.md`, `AGENTS.md` |
 | Sub-plugins | 9 | `beads-epic-builder`, `browser-automation`, `research-tools`, `security-suite`, `performance-optimization`, `mutation-testing`, `review-panel`, `variant-explorer`, `triage` |
 
@@ -92,7 +92,7 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 
 ---
 
-## Skills (31)
+## Skills (24)
 
 ### Project Setup
 
@@ -161,11 +161,11 @@ Each of these is runnable directly via its own slash command, and can also be in
 
 | Hook | Event | Description |
 |------|-------|-------------|
-| `terminal-bell` | `Stop` | Terminal tab indicator when Claude finishes responding. Sends a BEL character for tab/dock notification, a desktop notification with a brief summary, and supports Ghostty/iTerm2 (OSC 9) and WezTerm (OSC 777). |
 | `toon-post-hook` | `PostToolUse` | Encodes large tool responses to TOON format (a compact alternative to JSON) before they enter the context window. Reduces token consumption on verbose MCP and built-in tool outputs. No-op if `toon` is not installed. |
 | `prefer-modern-tools` | `PreToolUse` | Rewrites legacy CLI commands to faster modern equivalents at runtime: `grep`/`egrep` → `rg`, `cat` → `bat --style=plain --paging=never`, `ls` → `lsd`, `ps aux`/`ps -ef` → `procs`. Safe near-drop-ins only — tools with incompatible flag syntax (`fd`, `dust`, `choose`) are excluded and documented in CLAUDE.md for native use. |
 | `data-layer-guard` | `PreToolUse` | Warns and asks for confirmation before an Edit/Write/NotebookEdit touches a data-layer path (migrations, schemas, ORM models — default globs overridable via `.data-guard.json`) without a same-day `DATA-MODEL.md` change-log entry. Interactive/planning-time only: silently no-ops in unattended contexts (`--dangerously-skip-permissions`/`mode:agent`), deferring to the data-steward review seat for unattended enforcement. |
 | `post-compaction` | `SessionStart` (`compact`, `clear`) | Restores the active plan and compact recovery context after Claude Code compacts or clears a session. |
+| `review-panel-session-identity` | `SessionStart` | Records the Claude Code session ID that review-panel uses to own checkpoints. Fails open: if it cannot record the ID, checkpoints require an explicit user takeover. |
 
 > **Hooks only run when this repo is installed as a plugin.** The hook wiring lives in [`hooks/hooks.json`](hooks/hooks.json), which Claude Code loads and expands `${CLAUDE_PLUGIN_ROOT}` from automatically — but only for plugins installed and enabled via `/plugin install scott-cc@scott-cc` after marketplace registration. The root [`.claude/settings.json`](.claude/settings.json) in this repo ships `"hooks": {}` on purpose: it is the config Claude Code reads if you just `git clone` this repo and open it as a plain project, and `${CLAUDE_PLUGIN_ROOT}` has no meaning there.
 >

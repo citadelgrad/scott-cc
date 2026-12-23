@@ -17,7 +17,7 @@ import os
 import re
 import secrets
 import stat
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Generator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -427,7 +427,7 @@ def exclusive_lock(
     blocking: bool = True,
     create: bool = True,
     hook: Callable[[str], None] = NOOP_HOOK,
-) -> Iterator[None]:
+) -> Generator[None]:
     """Acquire a same-host POSIX advisory lock and validate its backing file."""
     target = guarded_path(root, path.absolute().relative_to(root.absolute()))
     try:

@@ -8,7 +8,7 @@ import hashlib
 import hmac
 import os
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -363,7 +363,7 @@ class OwnershipStore:
         *,
         epoch: int,
         actor: str,
-    ) -> Iterator[OwnershipResult]:
+    ) -> Generator[OwnershipResult]:
         """Hold the issue lock across an ownership-dependent external effect."""
         state._opaque_utf8(actor, label="ACTOR", maximum=4096)
         directory = self._existing_directory(issue_id)
@@ -593,7 +593,7 @@ class OwnershipStore:
         actor: str,
         operation_id: str,
         now: dt.datetime | None = None,
-    ) -> Iterator[Callable[[], OwnershipResult]]:
+    ) -> Generator[Callable[[], OwnershipResult]]:
         """Hold an active issue lock and expose a one-shot release transition.
 
         Callers that coordinate other ownership records can establish the
@@ -651,7 +651,7 @@ class OwnershipStore:
         epoch: int,
         operation_id: str,
         now: dt.datetime | None = None,
-    ) -> Iterator[OwnershipResult]:
+    ) -> Generator[OwnershipResult]:
         """Record release, then retain the issue lock through the caller's effect."""
         _valid_hash(operation_id, "OWNERSHIP_OPERATION_ID_INVALID")
         directory = self._directory(issue_id)

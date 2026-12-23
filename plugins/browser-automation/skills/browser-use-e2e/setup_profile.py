@@ -61,7 +61,7 @@ async def setup_profile(url: str, profile_name: str):
     """Open browser for manual login, save session to profile."""
     try:
         # Optional native runtime, checked explicitly when this command is used.
-        from browser_use import Browser  # ty: ignore[unresolved-import]
+        from browser_use import Browser  # ty: ignore[import-not-found]
     except ImportError as exc:
         raise RuntimeError(
             "browser-use not installed. Run: uv add browser-use"

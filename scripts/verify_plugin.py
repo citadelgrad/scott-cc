@@ -38,7 +38,7 @@ def iter_hook_commands(payload: object, hooks_json: Path) -> list[str]:
     commands: list[str] = []
     if not isinstance(payload, dict):
         fail(f"expected object in {hooks_json}")
-    hooks = payload.get("hooks")  # ty: ignore[invalid-argument-type]
+    hooks = payload.get("hooks")
     if not isinstance(hooks, dict):
         fail(f"expected 'hooks' object in {hooks_json}")
     for event_name, entries in hooks.items():

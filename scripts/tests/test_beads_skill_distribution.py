@@ -64,9 +64,9 @@ def test_catalogs_and_install_docs_publish_beads_and_current_counts() -> None:
     publishing = (ROOT / "PUBLISHING.md").read_text(encoding="utf-8")
     authorship = (ROOT / "SKILL-AUTHORSHIP.md").read_text(encoding="utf-8")
 
-    assert "## Skills (31)" in readme
-    assert re.search(r"\*\*31 skills\*\*", readme)
-    assert "- 31 skills" in quick_start
-    assert "31 core skills" in skills_cli
-    assert "31 skills + beads epic builder" in publishing
+    assert "## Skills (24)" in readme
+    assert re.search(r"\*\*24 skills\*\*", readme)
+    assert "- 24 skills" in quick_start
+    assert "24 core skills" in skills_cli
+    assert "24 skills + beads epic builder" in publishing
     assert "74 installable `SKILL.md` files" in authorship

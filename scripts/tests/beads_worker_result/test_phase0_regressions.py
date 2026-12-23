@@ -78,15 +78,15 @@ def test_lane_snapshot_error_names_path(tmp_path: Path) -> None:
     snapshot, repo, lane, head = _lane(tmp_path)
     outbox = lane / "outbox"
     outbox.mkdir(parents=True)
-    big = lane / "build" / "big.bin"
+    big = lane / "oversize" / "big.bin"
     big.parent.mkdir()
     big.write_bytes(b"0" * (snapshot.MAX_UNTRACKED_FILE_BYTES + 1))
 
     with pytest.raises(snapshot.LaneSnapshotError) as excinfo:
         snapshot.capture(lane, head, exclude=outbox)
     assert excinfo.value.code == "LANE_SNAPSHOT_UNTRACKED_INVALID"
-    assert excinfo.value.path == "build/big.bin"
-    assert "build/big.bin" in str(excinfo.value)
+    assert excinfo.value.path == "oversize/big.bin"
+    assert "oversize/big.bin" in str(excinfo.value)
 
 
 def test_lane_snapshot_packet_budget(tmp_path: Path) -> None:

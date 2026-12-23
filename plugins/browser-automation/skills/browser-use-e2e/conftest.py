@@ -102,7 +102,7 @@ def sensitive_data() -> dict[str, dict[str, str]]:
 async def browser():
     """Fixture providing a browser-use Browser instance."""
     # Optional native runtime; not a dependency of distribution verification.
-    from browser_use import Browser  # ty: ignore[unresolved-import]
+    from browser_use import Browser  # ty: ignore[import-not-found]
 
     headless = os.getenv("HEADLESS", "true").lower() == "true"
     browser = Browser(headless=headless)
@@ -120,7 +120,7 @@ async def browser_with_profile(request):
         async def test_something(browser_with_profile):
             ...
     """
-    from browser_use import Browser  # ty: ignore[unresolved-import]
+    from browser_use import Browser  # ty: ignore[import-not-found]
 
     profile_name = request.param
     profile_path = get_profile_path(profile_name)
@@ -138,6 +138,6 @@ async def browser_with_profile(request):
 
 def get_llm():
     """Get the default LLM for browser-use agents."""
-    from browser_use import ChatBrowserUse  # ty: ignore[unresolved-import]
+    from browser_use import ChatBrowserUse  # ty: ignore[import-not-found]
 
     return ChatBrowserUse()
