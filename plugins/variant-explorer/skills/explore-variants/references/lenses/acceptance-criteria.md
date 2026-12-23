@@ -10,7 +10,6 @@ allowed-tools: Read, Write, Edit, Bash
 metadata:
   category: technique
   triggers: [acceptance-criteria, AC, gherkin, given-when-then, user-story, testable, done-criteria, story-spec]
-disable-model-invocation: true
 ---
 
 # Acceptance Criteria Skill
