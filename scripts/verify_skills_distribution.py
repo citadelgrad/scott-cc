@@ -135,6 +135,9 @@ def asset_boundary(root: Path, entry: Path) -> Path:
 
 
 def inventory(root: Path) -> dict:
+    installer = json.loads((root / "package.json").read_text())["devDependencies"][
+        "skills"
+    ]
     paths = skill_paths(root) + sorted((root / ".agents/skills").rglob("SKILL.md"))
     packages = []
     for path in paths:
@@ -159,7 +162,7 @@ def inventory(root: Path) -> dict:
         packages.append(row)
     return {
         "schema_version": 1,
-        "installer": "skills@1.7.0",
+        "installer": f"skills@{installer}",
         "packages": packages,
         "validation_errors": validate(root),
     }

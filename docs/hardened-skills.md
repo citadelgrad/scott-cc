@@ -30,7 +30,7 @@ and [license](../skills/beads/LICENSE.txt).
 Install the portable package for supported agents with:
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc --copy --skill beads --agent codex --agent hermes-agent
+npx --yes skills@1.13.1 add citadelgrad/scott-cc --copy --skill beads --agent codex --agent hermes-agent
 ```
 
 Use a sandboxed `HOME` for maintainer install tests. Repository verification does

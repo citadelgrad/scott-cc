@@ -11,6 +11,7 @@ import pytest
 from scripts.skills_install_contract import (
     AGENTS,
     ROOT,
+    VERSION,
     InstallSandbox,
     assert_copy_install,
     pinned_cli,
@@ -80,7 +81,7 @@ def test_real_installed_payload_faults_are_detected(tmp_path, mutation):
     result = box.add(
         source,
         source.name,
-        "codex" if mutation == "wrong-target" else "hermes-agent",
+        "claude-code" if mutation == "wrong-target" else "hermes-agent",
         "project",
     )
     assert result.returncode == 0, result.stdout + result.stderr
@@ -196,5 +197,5 @@ def test_missing_or_wrong_installer_version_is_a_hard_error(tmp_path):
     metadata = tmp_path / "node_modules/skills/package.json"
     metadata.parent.mkdir(parents=True)
     metadata.write_text('{"version":"0.0.0"}')
-    with pytest.raises(RuntimeError, match="must be skills@1.7.0"):
+    with pytest.raises(RuntimeError, match=re.escape(f"must be skills@{VERSION}")):
         pinned_cli(tmp_path)

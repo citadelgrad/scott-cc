@@ -1,12 +1,12 @@
 # Install skills with the pinned `skills` CLI
 
 The formerly documented floating command `npx skills add citadelgrad/scott-cc`
-is not reproducible. Use **skills@1.7.0** below (Node 22.20 or later). Installer
+is not reproducible. Use **skills@1.13.1** below (Node 22.20 or later). Installer
 placement, native discovery, and executing a workflow are three different checks.
 
 ## Choose the installation surface
 
-- **Skill packages:** `npx --yes skills@1.7.0 add citadelgrad/scott-cc --copy`.
+- **Skill packages:** `npx --yes skills@1.13.1 add citadelgrad/scott-cc --copy`.
   Select packages and agents interactively. This copies `SKILL.md` and its local
   assets; it does **not** install Claude agents, hooks, slash commands, plugin
   registration, external CLIs, browser profiles, credentials, or model access.
@@ -36,8 +36,8 @@ is made by the installation matrix.
 ## Discovery and exact selection
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc --list
-npx --yes skills@1.7.0 add citadelgrad/scott-cc \
+npx --yes skills@1.13.1 add citadelgrad/scott-cc --list
+npx --yes skills@1.13.1 add citadelgrad/scott-cc \
   --skill acceptance-criteria --agent hermes-agent --global --copy --yes
 ```
 
@@ -64,16 +64,17 @@ includes optional/plugin-dependent packages.
 
 ## Exact locations and native activation
 
-| Target | Project copy | Global copy | Profile/home support in skills 1.7.0 |
+| Target | Project copy | Global copy | Profile/home support in skills 1.13.1 |
 |---|---|---|---|
 | Codex | `.agents/skills/<name>` | `$HOME/.agents/skills/<name>` | Universal shared directory; `CODEX_HOME` does not relocate it |
-| Hermes Agent | `.hermes/skills/<name>` | `$HERMES_HOME/skills/<name>` (default `$HOME/.hermes`) | Honors `HERMES_HOME`; choose the intended profile explicitly |
+| Hermes Agent | `.agents/skills/<name>` | `$HERMES_HOME/skills/<name>` (default `$HOME/.hermes`) | Honors `HERMES_HOME`; choose the intended profile explicitly |
 | Claude Code | `.claude/skills/<name>` | `$CLAUDE_CONFIG_DIR/skills/<name>` (default `$HOME/.claude`) | Honors `CLAUDE_CONFIG_DIR` globally |
 | Gemini CLI | `.agents/skills/<name>` | `$HOME/.agents/skills/<name>` | Does **not** honor custom `GEMINI_CLI_HOME` |
-| Pi | `.pi/skills/<name>` | `$HOME/.pi/agent/skills/<name>` | Does **not** honor custom `PI_CODING_AGENT_DIR` |
+| Pi | `.agents/skills/<name>` | `$HOME/.agents/skills/<name>` | Does **not** honor custom `PI_CODING_AGENT_DIR` |
 
-Codex and Gemini use the same physical directory, even in copy mode. They cannot
-be independently uninstalled there. Use native per-agent configuration to disable
+Codex, Gemini and Pi share a directory even in copy mode. Hermes shares it at
+project scope. These agents cannot be independently uninstalled there.
+Use native per-agent configuration to disable
 visibility, or keep the shared package until every consumer agrees to remove it.
 
 **Custom Pi/Gemini homes:** do not use this global installer path with a nondefault
@@ -109,7 +110,7 @@ Review/check out the desired source revision and repeat the original `add` comma
 with the same skill, agent, scope, and mode. For the example installation above:
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc \
+npx --yes skills@1.13.1 add citadelgrad/scott-cc \
   --skill acceptance-criteria --agent hermes-agent --global --copy --yes
 ```
 
@@ -120,23 +121,23 @@ For legacy symlink installations, repeat the original explicit command *without*
 shared canonical consumers afterward. Do not replay `skills-lock.json` blindly:
 upstream lock records do not preserve the full target/mode intent.
 
-### Remove only the Hermes project entry (reversible quarantine)
+### Remove only the Claude Code project entry (reversible quarantine)
 
 This narrowly scoped alternative does not invoke upstream remove, edit lockfiles,
 or delete canonical/shared packages. Run it only for the named project install:
 
-<!-- BEGIN SAFE HERMES QUARANTINE -->
+<!-- BEGIN SAFE CLAUDE QUARANTINE -->
 ```bash
 set -euo pipefail
 project_root="$(git rev-parse --show-toplevel)"
-target="$project_root/.hermes/skills/acceptance-criteria"
+target="$project_root/.claude/skills/acceptance-criteria"
 test -e "$target" || test -L "$target"
 mkdir -p "$HOME/scott-cc-skill-backups"
 backup="$(mktemp -d "$HOME/scott-cc-skill-backups/remove.XXXXXX")"
 mv -- "$target" "$backup/acceptance-criteria"
 printf 'Quarantined only %s at %s\n' "$target" "$backup/acceptance-criteria"
 ```
-<!-- END SAFE HERMES QUARANTINE -->
+<!-- END SAFE CLAUDE QUARANTINE -->
 
 No trailing slash is used on `target`: a symlink itself is moved, not its target.
 Other agents' copies and canonical contents remain. Keep the backup for rollback;
