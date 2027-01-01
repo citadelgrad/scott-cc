@@ -1,4 +1,4 @@
-"""Test support for real skills@1.7.0 installs, never an agent-home installer.
+"""Test support for real pinned skills installs, never an agent-home installer.
 
 No fallback to npx/latest: missing prerequisites are errors, not skipped cases.
 Only disposable sandboxes supplied by the caller are written.
@@ -15,16 +15,16 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.7.0"
+VERSION = json.loads((ROOT / "package.json").read_text())["devDependencies"]["skills"]
 AGENTS = ("codex", "hermes-agent", "claude-code", "gemini-cli", "pi")
 PROJECT_PATHS = {
     "codex": ".agents/skills",
     "gemini-cli": ".agents/skills",
-    "hermes-agent": ".hermes/skills",
+    "hermes-agent": ".agents/skills",
     "claude-code": ".claude/skills",
-    "pi": ".pi/skills",
+    "pi": ".agents/skills",
 }
-GLOBAL_PATHS = {**PROJECT_PATHS, "pi": ".pi/agent/skills"}
+GLOBAL_PATHS = {**PROJECT_PATHS, "hermes-agent": ".hermes/skills"}
 
 
 def pinned_cli(root: Path = ROOT) -> list[str]:

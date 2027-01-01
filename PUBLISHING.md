@@ -83,11 +83,11 @@ closed with `UNSUPPORTED_BD_VERSION` and are not validated substitutes.
 After publishing, separately check the **public default branch**:
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc --list
+npx --yes skills@1.13.1 add citadelgrad/scott-cc --list
 ```
 
 The old floating command `npx skills add citadelgrad/scott-cc` is not reproducible.
-User installs should pin 1.7.0, select agents/skills explicitly and prefer `--copy`.
+User installs should pin 1.13.1, select agents/skills explicitly and prefer `--copy`.
 Do not recommend upstream generic update or narrow project remove: use the tested
 [reinstall/quarantine alternatives](docs/skills-cli.md#safe-lifecycle-avoid-upstream-updateremove-defects).
 Hermes project visibility requires a real Git root and explicit trust after review;

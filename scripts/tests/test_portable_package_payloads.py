@@ -15,19 +15,12 @@ from pathlib import Path
 
 import pytest
 
-from scripts.skills_install_contract import pinned_cli
+from scripts.skills_install_contract import GLOBAL_PATHS, pinned_cli
 
 pytestmark = pytest.mark.installer
 
 ROOT = Path(__file__).resolve().parents[2]
 PANEL = "plugins/review-panel/skills/"
-AGENTS = {
-    "hermes-agent": ".hermes/skills",
-    "codex": ".agents/skills",
-    "claude-code": ".claude/skills",
-    "gemini-cli": ".agents/skills",
-    "pi": ".pi/agent/skills",
-}
 
 
 def run(args, cwd, env=None):
@@ -84,7 +77,7 @@ def install(tmp_path):
             env,
         )
         assert result.returncode == 0, result.stdout + result.stderr
-        installed = home / AGENTS[agent] / Path(package).name
+        installed = home / GLOBAL_PATHS[agent] / Path(package).name
         assert (installed / "SKILL.md").is_file(), result.stdout
         assert not any(p.is_symlink() for p in installed.rglob("*"))
         assert [p.name for p in installed.parent.iterdir()] == [installed.name]
@@ -205,7 +198,7 @@ def test_worker_prompts_ship_with_portable_dispatch(install, package, roles):
     assert result.returncode != 0 and roles[0] in result.stderr
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", GLOBAL_PATHS)
 def test_panel_runtime_operates_without_plugin_tree(install, agent):
     installed, cwd, env = install(PANEL + "review-panel", agent)
     for asset in (
@@ -342,7 +335,7 @@ def test_operational_markdown_links_stay_in_package(package):
     assert_local_links(ROOT / package)
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", GLOBAL_PATHS)
 @pytest.mark.parametrize("package", CLOSED_PACKAGES)
 def test_individual_installer_preserves_entire_closed_payload(install, package, agent):
     installed, cwd, env = install(package, agent)
@@ -473,7 +466,7 @@ def payload(directory):
     }
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", GLOBAL_PATHS)
 def test_init_templates_work_from_installed_package(install, agent):
     installed, cwd, env = install("skills/init", agent)
     template = installed / "templates/CLAUDE.md"
@@ -505,7 +498,7 @@ def test_init_templates_work_from_installed_package(install, agent):
     assert missing.returncode != 0 and "CLAUDE.md" in missing.stderr
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", GLOBAL_PATHS)
 def test_long_run_installed_renderer_uses_bundled_assets(install, agent):
     installed, cwd, env = install("skills/long-run", agent)
     example = installed / "references/example.json"

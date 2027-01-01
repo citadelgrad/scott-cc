@@ -12,7 +12,7 @@ Created and maintained by **Scott Nixon ([@citadelgrad](https://github.com/citad
 Install selected skills for Codex, Hermes Agent, Claude Code, or another supported agent:
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc --copy
+npx --yes skills@1.13.1 add citadelgrad/scott-cc --copy
 ```
 
 The old floating command `npx skills add citadelgrad/scott-cc` is not reproducible; use the pinned commands above.
@@ -389,7 +389,7 @@ This plugin is one layer of a three-layer setup system:
 | Layer | What | How |
 |-------|------|-----|
 | 1 — Machine | Ansible `ai-tools` role | `./bootstrap.sh` in macOS-config — clones this repo, installs tools, deploys security configs |
-| 2 — Portable skills | This repo (`scott-cc`) | `npx --yes skills@1.7.0 add citadelgrad/scott-cc --copy` — select skills and Codex, Hermes Agent, Claude Code, or other targets |
+| 2 — Portable skills | This repo (`scott-cc`) | `npx --yes skills@1.13.1 add citadelgrad/scott-cc --copy` — select skills and Codex, Hermes Agent, Claude Code, or other targets |
 | 3 — Claude plugin | This repo (`scott-cc`) | `/plugin marketplace add citadelgrad/scott-cc`, then `/plugin install scott-cc@scott-cc` |
 | 4 — Project | `/init` skill | Run per-project to scaffold `CLAUDE.md`, `AGENTS.md`, `.envrc`, `Makefile`, pre-commit hooks |
 
@@ -424,13 +424,13 @@ All code follows these principles (enforced by simplifier skills):
 ### Portable Skills for Codex, Hermes Agent, and Other Agents
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc --copy
+npx --yes skills@1.13.1 add citadelgrad/scott-cc --copy
 ```
 
 For a scripted global install into both Codex and Hermes Agent:
 
 ```bash
-npx --yes skills@1.7.0 add citadelgrad/scott-cc --copy \
+npx --yes skills@1.13.1 add citadelgrad/scott-cc --copy \
   --skill acceptance-criteria \
   --skill beads \
   --skill tdd \

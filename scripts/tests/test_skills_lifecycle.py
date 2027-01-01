@@ -85,18 +85,18 @@ def test_documented_quarantine_preserves_every_unselected_agent(tmp_path, copy):
     others = {
         a: payload(box.destination("acceptance-criteria", a, "project"))
         for a in AGENTS
-        if a != "hermes-agent"
+        if a != "claude-code"
     }
     text = (ROOT / "docs/skills-cli.md").read_text()
-    section = text.split("<!-- BEGIN SAFE HERMES QUARANTINE -->")[1].split(
-        "<!-- END SAFE HERMES QUARANTINE -->"
+    section = text.split("<!-- BEGIN SAFE CLAUDE QUARANTINE -->")[1].split(
+        "<!-- END SAFE CLAUDE QUARANTINE -->"
     )[0]
     match = re.search(r"```bash\n(.*?)```", section, re.S)
     assert match is not None, "safe quarantine documentation must include a script"
     script = match.group(1)
     removed = box.run(["bash", "-c", script])
     assert removed.returncode == 0, removed.stdout + removed.stderr
-    target = box.destination("acceptance-criteria", "hermes-agent", "project")
+    target = box.destination("acceptance-criteria", "claude-code", "project")
     assert not target.exists() and not target.is_symlink()
     for agent, original in others.items():
         assert (
