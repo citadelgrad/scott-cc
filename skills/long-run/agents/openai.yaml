@@ -1,0 +1,4 @@
+interface:
+  display_name: "Long Run"
+  short_description: "Turn a voice brief into a testable agent prompt"
+  default_prompt: "Use $long-run to turn my rough notes into a launch prompt. Ask one question at a time only where it matters."

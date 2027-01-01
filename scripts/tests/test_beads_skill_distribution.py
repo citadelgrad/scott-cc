@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,9 +63,11 @@ def test_catalogs_and_install_docs_publish_beads_and_current_counts() -> None:
     publishing = (ROOT / "PUBLISHING.md").read_text(encoding="utf-8")
     authorship = (ROOT / "SKILL-AUTHORSHIP.md").read_text(encoding="utf-8")
 
-    assert "## Skills (24)" in readme
-    assert re.search(r"\*\*24 skills\*\*", readme)
-    assert "- 24 skills" in quick_start
-    assert "24 core skills" in skills_cli
-    assert "24 skills + beads epic builder" in publishing
-    assert "74 installable `SKILL.md` files" in authorship
+    core = len(list((ROOT / "skills").glob("*/SKILL.md")))
+    inventory = core + len(list((ROOT / "plugins").rglob("SKILL.md")))
+    assert f"## Skills ({core})" in readme
+    assert f"**{core} skills**" in readme
+    assert f"- {core} skills" in quick_start
+    assert f"{core} core skills" in skills_cli
+    assert f"{core} skills + beads epic builder" in publishing
+    assert f"{inventory} installable `SKILL.md` files" in authorship

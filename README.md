@@ -3,7 +3,7 @@
 > Beads coordination: [current architecture/status](docs/beads-architecture-status.md). Advanced-runtime release remains **REJECT**; no default-profile promotion. Historical planning sources are provenance, not current guidance.
 > For the review split and the scope of old release receipts, see [PR #8 split](docs/pr8-review-split.md).
 
-Portable agent skills plus a modular Claude Code plugin suite for productive development. The core plugin provides **9 slash commands**, **7 specialized AI agents**, **24 skills**, **5 hooks**, and **2 stored templates that produce 3 project artifacts**. Specialized sub-plugins add beads epic workflows, browser automation, mutation testing, multi-persona code review, and more.
+Portable agent skills plus a modular Claude Code plugin suite for productive development. The core plugin provides **9 slash commands**, **7 specialized AI agents**, **25 skills**, **5 hooks**, and **2 stored templates that produce 3 project artifacts**. Specialized sub-plugins add beads epic workflows, browser automation, mutation testing, multi-persona code review, and more.
 
 Created and maintained by **Scott Nixon ([@citadelgrad](https://github.com/citadelgrad))**. See [Skill Authorship and Provenance](SKILL-AUTHORSHIP.md) for the per-skill inventory and [review-panel credits](plugins/review-panel/CREDITS.md) for original creators of vendored and adopted work.
 
@@ -43,7 +43,7 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 |------|------:|-------|
 | Commands | 9 | `delegate-first`, `gha`, `handoff`, `security-cheatsheet`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
 | Agents | 7 | `api-debugger`, `backend-architect`, `deep-research-agent`, `frontend-architect`, `refactoring-expert`, `requirements-analyst`, `system-architect` |
-| Skills | 24 | `init`, `acceptance-criteria`, `beads`, `delegate-first`, `grill-me`, `adversarial-reviewer`, `tdd`, `karpathy-guidelines`, `property-based-testing`, `verified-implementation`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `skillopt-sleep-learned`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
+| Skills | 25 | `init`, `acceptance-criteria`, `beads`, `delegate-first`, `grill-me`, `long-run`, `adversarial-reviewer`, `tdd`, `karpathy-guidelines`, `property-based-testing`, `verified-implementation`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `skillopt-sleep-learned`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
 | Hooks | 5 | `toon-post-hook` (PostToolUse), `prefer-modern-tools` (PreToolUse), `data-layer-guard` (PreToolUse), `post-compaction` (SessionStart after compact/clear), `review-panel-session-identity` (SessionStart) |
 | Templates | 3 | `.pre-commit-config.yaml`, `CLAUDE.md`, `AGENTS.md` |
 | Sub-plugins | 9 | `beads-epic-builder`, `browser-automation`, `research-tools`, `security-suite`, `performance-optimization`, `mutation-testing`, `review-panel`, `variant-explorer`, `triage` |
@@ -92,7 +92,7 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 
 ---
 
-## Skills (24)
+## Skills (25)
 
 ### Project Setup
 
@@ -107,6 +107,7 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 | Skill | Description |
 |-------|-------------|
 | `delegate-first` | Keep the parent conversation clean by forking noisy implementation, validation, and multi-file work to sub-agents. |
+| [`long-run`](skills/long-run/SKILL.md) | Turn a rough or dictated brief into an agent prompt with acceptance criteria, tests, checkpoints and stop rules. Ask one question at a time when decisions are missing. [Pilot and evaluation lab](evaluation/long-run/README.md) |
 | `grill-me` | Socratically stress-test requirements, architecture, edge cases, failure modes, and trade-offs before execution; emits a required risk matrix. |
 | [`adversarial-reviewer`](skills/adversarial-reviewer/README.md) | Evidence-based falsification review: validate candidate defects against known controls, separate evidence from severity, and fail closed on unsupported or stale claims. |
 | `tdd` | Enforce observed Red → Green → Refactor vertical slices and hand surviving behaviors to the mutation-testing sub-plugin. |

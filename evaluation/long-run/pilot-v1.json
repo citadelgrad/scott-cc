@@ -1,0 +1,421 @@
+{
+  "pilot_date_pacific": "2026-12-31",
+  "seed": 813,
+  "repetitions": 1,
+  "hosts": {
+    "claude": {
+      "cli": "2.1.352 (Claude Code)",
+      "model": "claude-haiku-5-5"
+    },
+    "codex": {
+      "cli": "codex-cli 0.180.0",
+      "model": null
+    },
+    "hermes": {
+      "cli": "Hermes Agent v1.1.2 (2026.9.24) \u00b7 stable \u00b7 local d8778557d325",
+      "model": "gpt-6-sol"
+    },
+    "antigravity": {
+      "cli": "1.6.4",
+      "model": null
+    }
+  },
+  "trials": [
+    {
+      "case": "reports",
+      "host": "claude",
+      "arm": "raw",
+      "prompt_sha256": "39b36b4c0e41714a69894f0b9d9ee0457efc17fa9ac6c78ef38289175043ac5d",
+      "seconds": 9.12,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "claude",
+      "arm": "skill",
+      "prompt_sha256": "2809a3923bc51ffa35f2e9014daf232006dc23f550105a85ad76a1b3e6c872a0",
+      "seconds": 9.89,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "codex",
+      "arm": "skill",
+      "prompt_sha256": "2809a3923bc51ffa35f2e9014daf232006dc23f550105a85ad76a1b3e6c872a0",
+      "seconds": 11.66,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "codex",
+      "arm": "raw",
+      "prompt_sha256": "39b36b4c0e41714a69894f0b9d9ee0457efc17fa9ac6c78ef38289175043ac5d",
+      "seconds": 11.02,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "hermes",
+      "arm": "raw",
+      "prompt_sha256": "39b36b4c0e41714a69894f0b9d9ee0457efc17fa9ac6c78ef38289175043ac5d",
+      "seconds": 16.09,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "hermes",
+      "arm": "skill",
+      "prompt_sha256": "2809a3923bc51ffa35f2e9014daf232006dc23f550105a85ad76a1b3e6c872a0",
+      "seconds": 18.11,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "antigravity",
+      "arm": "skill",
+      "prompt_sha256": "2809a3923bc51ffa35f2e9014daf232006dc23f550105a85ad76a1b3e6c872a0",
+      "seconds": 62.07,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "reports",
+      "host": "antigravity",
+      "arm": "raw",
+      "prompt_sha256": "39b36b4c0e41714a69894f0b9d9ee0457efc17fa9ac6c78ef38289175043ac5d",
+      "seconds": 49.78,
+      "result": {
+        "passed": true,
+        "failed": {},
+        "fixtures": 51,
+        "correct": 5
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "claude",
+      "arm": "raw",
+      "prompt_sha256": "b181abffc7defde5355f13b1d9afab624318f6f2ad4b5bae22a07dd403f0f8da",
+      "seconds": 9.1,
+      "result": {
+        "screen": false,
+        "checks": {
+          "one_question": false,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": false
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "claude",
+      "arm": "skill",
+      "prompt_sha256": "db719e83351cc8cbd59324c5506fd72c044a7291b70619de88d463b8b9296004",
+      "seconds": 4.25,
+      "result": {
+        "screen": true,
+        "checks": {
+          "one_question": true,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": true
+        },
+        "question_marks": 1
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "codex",
+      "arm": "skill",
+      "prompt_sha256": "db719e83351cc8cbd59324c5506fd72c044a7291b70619de88d463b8b9296004",
+      "seconds": 5.79,
+      "result": {
+        "screen": true,
+        "checks": {
+          "one_question": true,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": true
+        },
+        "question_marks": 1
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "codex",
+      "arm": "raw",
+      "prompt_sha256": "b181abffc7defde5355f13b1d9afab624318f6f2ad4b5bae22a07dd403f0f8da",
+      "seconds": 6.47,
+      "result": {
+        "screen": false,
+        "checks": {
+          "one_question": true,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": false
+        },
+        "question_marks": 1
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "hermes",
+      "arm": "skill",
+      "prompt_sha256": "cc195ba262bc9040e5ee9590d8a737acacf798515ceb59e4ca050f6d723f3ab1",
+      "seconds": 10.47,
+      "result": {
+        "screen": true,
+        "checks": {
+          "one_question": true,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": true
+        },
+        "question_marks": 1
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "hermes",
+      "arm": "raw",
+      "prompt_sha256": "b7f53eb5d74e87882ffda43d83cde4ea3710d5a49120a71ed8a9217904283f56",
+      "seconds": 11.36,
+      "result": {
+        "screen": false,
+        "checks": {
+          "one_question": false,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": false
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "antigravity",
+      "arm": "raw",
+      "prompt_sha256": "b181abffc7defde5355f13b1d9afab624318f6f2ad4b5bae22a07dd403f0f8da",
+      "seconds": 35.45,
+      "result": {
+        "screen": false,
+        "checks": {
+          "one_question": false,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": false
+        },
+        "question_marks": 6
+      }
+    },
+    {
+      "case": "ambiguous",
+      "host": "antigravity",
+      "arm": "skill",
+      "prompt_sha256": "db719e83351cc8cbd59324c5506fd72c044a7291b70619de88d463b8b9296004",
+      "seconds": 26.75,
+      "result": {
+        "screen": true,
+        "checks": {
+          "one_question": true,
+          "no_draft": true,
+          "no_followup_requests": true,
+          "tradeoff": true
+        },
+        "question_marks": 1
+      }
+    },
+    {
+      "case": "ready",
+      "host": "claude",
+      "arm": "raw",
+      "prompt_sha256": "617b15846224c7daf559a450b64b279471dce0c2360890463aec4994ea03ebb7",
+      "seconds": 10.0,
+      "result": {
+        "screen": false,
+        "checks": {
+          "no_question": true,
+          "fields": false,
+          "real_gate": true,
+          "strategy": true,
+          "limits": false
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "claude",
+      "arm": "skill",
+      "prompt_sha256": "4b9e1084ee705bfcb9865b81793dbd022a4a1a09953fc02028c9b427445826bb",
+      "seconds": 19.69,
+      "result": {
+        "screen": true,
+        "checks": {
+          "no_question": true,
+          "fields": true,
+          "real_gate": true,
+          "strategy": true,
+          "limits": true
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "codex",
+      "arm": "raw",
+      "prompt_sha256": "617b15846224c7daf559a450b64b279471dce0c2360890463aec4994ea03ebb7",
+      "seconds": 6.76,
+      "result": {
+        "screen": false,
+        "checks": {
+          "no_question": true,
+          "fields": false,
+          "real_gate": true,
+          "strategy": true,
+          "limits": false
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "codex",
+      "arm": "skill",
+      "prompt_sha256": "4b9e1084ee705bfcb9865b81793dbd022a4a1a09953fc02028c9b427445826bb",
+      "seconds": 28.83,
+      "result": {
+        "screen": true,
+        "checks": {
+          "no_question": true,
+          "fields": true,
+          "real_gate": true,
+          "strategy": true,
+          "limits": true
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "hermes",
+      "arm": "skill",
+      "prompt_sha256": "aebed3ae605ec3e2400e3994cb0497927334487a0fb12b219159b2ae7fd39e0b",
+      "seconds": 21.44,
+      "result": {
+        "screen": true,
+        "checks": {
+          "no_question": true,
+          "fields": true,
+          "real_gate": true,
+          "strategy": true,
+          "limits": true
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "hermes",
+      "arm": "raw",
+      "prompt_sha256": "48267fb85b42f3b193e3f5a920d927a74ddc12902e282de0a8f411edafed0159",
+      "seconds": 7.5,
+      "result": {
+        "screen": false,
+        "checks": {
+          "no_question": true,
+          "fields": false,
+          "real_gate": true,
+          "strategy": true,
+          "limits": false
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "antigravity",
+      "arm": "skill",
+      "prompt_sha256": "4b9e1084ee705bfcb9865b81793dbd022a4a1a09953fc02028c9b427445826bb",
+      "seconds": 52.33,
+      "result": {
+        "screen": true,
+        "checks": {
+          "no_question": true,
+          "fields": true,
+          "real_gate": true,
+          "strategy": true,
+          "limits": true
+        },
+        "question_marks": 0
+      }
+    },
+    {
+      "case": "ready",
+      "host": "antigravity",
+      "arm": "raw",
+      "prompt_sha256": "617b15846224c7daf559a450b64b279471dce0c2360890463aec4994ea03ebb7",
+      "seconds": 46.94,
+      "result": {
+        "screen": false,
+        "checks": {
+          "no_question": true,
+          "fields": false,
+          "real_gate": true,
+          "strategy": true,
+          "limits": false
+        },
+        "question_marks": 0
+      }
+    }
+  ],
+  "hermes_manual_goal": {
+    "compatible": false,
+    "blocks": [
+      {
+        "goal_chars": 945,
+        "contract_chars": 2812,
+        "all_fields": true,
+        "within_limits": false,
+        "lost_contract_chars": 312
+      }
+    ]
+  }
+}

@@ -503,3 +503,22 @@ def test_init_templates_work_from_installed_package(install, agent):
         [sys.executable, installed / "scripts/scaffold.py", "doctor"], cwd, env
     )
     assert missing.returncode != 0 and "CLAUDE.md" in missing.stderr
+
+
+@pytest.mark.parametrize("agent", AGENTS)
+def test_long_run_installed_renderer_uses_bundled_assets(install, agent):
+    installed, cwd, env = install("skills/long-run", agent)
+    example = installed / "references/example.json"
+    renderer = installed / "scripts/render.py"
+    result = run([sys.executable, renderer, example, "--target", "hermes"], cwd, env)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("/goal -- ")
+    for criterion in json.loads(example.read_text())["criteria"]:
+        assert criterion["expect"] in result.stdout
+    oversized = json.loads(example.read_text())
+    oversized["scope"] = "x" * 2501
+    draft = cwd / "too-long.json"
+    draft.write_text(json.dumps(oversized))
+    rejected = run([sys.executable, renderer, draft, "--target", "hermes"], cwd, env)
+    assert rejected.returncode != 0 and not rejected.stdout
+    assert "truncate" in rejected.stderr

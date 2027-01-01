@@ -1,0 +1,19 @@
+{
+  "attempts": 3,
+  "reviews": 2,
+  "budget": "One worker. No paid services or extra agents. Finish as soon as the criteria pass.",
+  "permissions": "Local edits and local tests only. No commits, pushes, PRs, issue changes, external writes, production access, secrets, or deployments.",
+  "checkpoint": "Use a private local progress file outside the checkout. Report its path.",
+  "coverage": {
+    "rule": ["unit"],
+    "boundary": ["integration"],
+    "invariant": ["property"],
+    "parser": ["fuzz"],
+    "critical-rule": ["unit", "mutation"],
+    "workflow": ["e2e"],
+    "race": ["concurrency"],
+    "compatibility": ["contract"],
+    "performance": ["benchmark"],
+    "content": ["inspection"]
+  }
+}
