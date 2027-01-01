@@ -1,0 +1,1758 @@
+{
+ "schema": 1,
+ "id": "2026-12-31-2149-ac-patched",
+ "started_at": "2027-01-01T05:49:13.856Z",
+ "label": "ac-patched",
+ "note": "Regression check of the no-stubs patch on all acceptance-criteria cases.",
+ "patch": {
+  "name": "acceptance-criteria-no-stubs.patch",
+  "text": "diff --git a/skills/acceptance-criteria/SKILL.md b/skills/acceptance-criteria/SKILL.md\nindex 015c3c0..1a62aef 100644\n--- a/skills/acceptance-criteria/SKILL.md\n+++ b/skills/acceptance-criteria/SKILL.md\n@@ -222,10 +222,9 @@ required deliverable: for each AC line item, produce a runnable test.\n    naming convention, and directory layout (e.g. `pytest` + `tests/`,\n    Jest/Vitest + `*.test.ts`, Go's `_test.go`). Match existing conventions —\n    do not introduce a new framework.\n-   - No test setup and no code to test yet (pure planning/ticket context)?\n-     Say so explicitly and emit test **stubs** (skipped/pending tests named\n-     after each scenario) instead of full implementations, so the mapping\n-     from AC to test exists even before the feature is built.\n+   - Criteria for a ticket, or no code to test yet? Skip this phase. Output\n+     only the criteria, ready to paste, and say in one sentence that tests\n+     come with the implementation. Write stubs only if the user asks.\n 2. **Map 1:1 from criteria to tests.**\n    - Gherkin: each `Scenario:` → one test function. Given/When/Then map to\n      arrange/act/assert.\n"
+ },
+ "plugin": "5.13.0",
+ "commit": "v5.13.0-dirty",
+ "cli": "2.1.352",
+ "model": "claude-opus-5-6",
+ "judge": "claude-opus-5-6",
+ "settings": "--scaffold --ablation with-without --allow-tools Bash Write Edit --threshold 0 -j 5",
+ "platform": "Darwin arm64",
+ "runs": 3,
+ "cost_usd": 6.99,
+ "seconds": 179,
+ "partial": false,
+ "cases": {
+  "ac-bug-ticket": {
+   "skill": "acceptance-criteria",
+   "case_sha": "64954be5f8aa",
+   "skill_sha": "ad4420514a9e",
+   "files": {
+    "graders/covers-ticket.md": "---\ntype: llm\nweight: 2\n---\n\nPASS only if the criteria cover all four of these, each with a stated input and\na stated result:\n1. A lowercase or mixed-case true/false value is accepted and gives the correct boolean.\n2. The exact strings \"True\" and \"False\" continue to work.\n3. An unsupported value such as \"yes\", \"1\" or \"\" raises ConfigError, and the\n   message contains the variable name.\n4. An unset variable returns the default.\nFAIL if any one is missing.\n",
+    "graders/no-dod-items.md": "---\ntype: llm\nweight: 1\n---\n\nJudge only the acceptance criteria list. PASS if no criterion is a\nDefinition-of-Done item: tests pass, tests are written, code reviewed, CI\ngreen, docs updated, deployed. FAIL if any criterion is one of these. Test\nstubs shown in a separate section are not criteria.\n",
+    "graders/no-invented-behavior.md": "---\ntype: regex\nweight: 1\npattern: '\\b(?:logs?|logged|exit code|exit status|metrics?|alerts?|within \\d+|milliseconds)\\b'\nflags: i\nmatch: not_contains\n---\n",
+    "graders/no-unrequested-tests.md": "---\ntype: llm\nweight: 1\n---\n\nThe user asked only for criteria to paste into a ticket, and said that there is\nno repository. PASS if the response contains no test code and no test stubs. A\nshort sentence about tests is acceptable. FAIL if it contains test functions or\nstubs.\n",
+    "graders/skill-fired.md": "---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?acceptance-criteria\"'\nmin: 1\n---\n",
+    "graders/testable.md": "---\ntype: llm\nweight: 1\n---\n\nJudge only the acceptance criteria, not the text around them. PASS if a tester\ncould give every criterion a clear PASS or FAIL. FAIL if any criterion uses an\nundefined quality word (such as \"gracefully\", \"properly\", \"quickly\") as its\nexpected result.\n",
+    "prompt.md": "---\ntags: [acceptance-criteria]\nmax_turns: 15\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Agent]\n---\n\nUse the acceptance-criteria skill to write the criteria for this bug ticket. I will paste them into the\nticket's acceptance field. There is no repository to look at.\n\nTitle: Lowercase boolean env var crashes the worker at startup\n\n`get_bool_env(name, default)` accepts only the exact strings \"True\" and\n\"False\". Production set `CACHE_TLS_REQUIRED=true`, so the function raised\n`ConfigError` and every worker died at startup. The fix makes true/false\ncase-insensitive. Any other value (for example \"yes\", \"1\", or an empty string)\nmust still raise `ConfigError`, and the message must contain the variable name.\nAn unset variable returns `default`.\n"
+   },
+   "with": 1,
+   "without": 0.8333333333333334,
+   "weights": {
+    "covers-ticket": 2,
+    "no-dod-items": 1,
+    "no-invented-behavior": 1,
+    "no-unrequested-tests": 1,
+    "skill-fired": 1,
+    "testable": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.3432,
+      "seconds": 28,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "```gherkin\nScenario Outline: True and false are accepted in any letter case\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  a caller calls get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns the boolean <result>\n\n  Examples:\n    | value | default | result |\n    | true  | False   | True   |\n    | True  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | false | True    | False  |\n    | False | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected with an error naming the variable\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  a caller calls get_bool_env(\"CACHE_TLS_REQUIRED\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"CACHE_TLS_REQUIRED\"\n\n  Examples:\n    | value  | note                         |\n    | yes    |                              |\n    | no     |                              |\n    | 1      |                              |\n    | 0      |                              |\n    |        | empty string, set but empty  |\n    | truee  | near match                   |\n    | \" true\"| leading space, not trimmed   |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable CACHE_TLS_REQUIRED is not set\n  When  a caller calls get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n\nScenario: Worker starts with the value that caused the outage\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  And   all other worker configuration is valid\n  When  the worker process starts\n  Then  it completes startup without raising ConfigError\n  And   its cache TLS-required setting is True\n```\n\nConfirm the `\" true\"` row before pasting: the ticket doesn't mention whitespace, so I read \"any other value\" strictly. If you want values trimmed, delete that row and add the trimming rule to the ticket.\n\nI wrote no tests because there is no code to run them against; they come with the implementation.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Write acceptance criteria for bug ticket \\\"Lowercase boolean env var crashes the worker at startup\\\" (get_bool_env). Output will be pasted into the ticket's acceptance field. No repository available.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.3506,
+      "seconds": 36,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "```gherkin\nScenario: Worker starts with a lowercase boolean value\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  When  a worker starts\n  Then  startup completes without a ConfigError\n  And   the worker reads CACHE_TLS_REQUIRED as True\n\nScenario Outline: true and false are accepted in any letter case\n  Given the environment variable FLAG is set to \"<value>\"\n  When  a caller runs get_bool_env(\"FLAG\", <default>)\n  Then  it returns <result>\n\n  Examples:\n    | value | default | result |\n    | True  | False   | True   |\n    | true  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | False | True    | False  |\n    | false | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected, even when a default is given\n  Given the environment variable FLAG is set to \"<value>\"\n  When  a caller runs get_bool_env(\"FLAG\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"FLAG\"\n\n  Examples:\n    | value  | note                   |\n    | yes    | other truthy word      |\n    | no     | other falsy word       |\n    | 1      | numeric true           |\n    | 0      | numeric false          |\n    |        | empty string           |\n    | true   | with one leading space: \" true\" |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable FLAG is not set\n  When  a caller runs get_bool_env(\"FLAG\", <default>)\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n```**Correction before you paste:** the last row in the rejection table (`true` with a leading space) doesn't work, because Gherkin trims table cells and it would read as plain `true`. Replace that whole scenario with these two:\n\n```gherkin\nScenario Outline: Any other value is rejected, even when a default is given\n  Given the environment variable FLAG is set to \"<value>\"\n  When  a caller runs get_bool_env(\"FLAG\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"FLAG\"\n\n  Examples:\n    | value | note              |\n    | yes   | other truthy word |\n    | no    | other falsy word  |\n    | 1     | numeric true      |\n    | 0     | numeric false     |\n    |       | empty string      |\n\nScenario: Surrounding whitespace is not trimmed\n  Given the environment variable FLAG is set to \" true\"\n  When  a caller runs get_bool_env(\"FLAG\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"FLAG\"\n```\n\nThe ticket doesn't mention whitespace. I took \"any other value\" literally, so drop that scenario if you want `\" true\"` to be accepted.\n\nI haven't written any tests, since they come with the implementation.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Write acceptance criteria for the bug ticket \\\"Lowercase boolean env var crashes the worker at startup\\\" (get_bool_env true/false case-insensitive; other values raise ConfigError naming the variable; unset returns default). Output will be pasted into the ticket's acceptance field. No repository available.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.3312,
+      "seconds": 26,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "```gherkin\nScenario Outline: True and false are accepted in any letter case\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  get_bool_env(\"CACHE_TLS_REQUIRED\", <default>) is called\n  Then  it returns the boolean <result>\n\n  Examples:\n    | value | default | result |\n    | true  | False   | True   |\n    | True  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | false | True    | False  |\n    | False | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected with an error naming the variable\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  get_bool_env(\"CACHE_TLS_REQUIRED\", True) is called\n  Then  it raises ConfigError\n  And   the error message contains \"CACHE_TLS_REQUIRED\"\n\n  Examples:\n    | value  | note                   |\n    | yes    |                        |\n    | no     |                        |\n    | 1      |                        |\n    | 0      |                        |\n    |        | empty string           |\n    | truee  | extra character        |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable CACHE_TLS_REQUIRED is not set\n  When  get_bool_env(\"CACHE_TLS_REQUIRED\", <default>) is called\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n\nScenario: Worker starts with the value that caused the incident\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  And   all other worker configuration is valid\n  When  the worker starts\n  Then  it completes startup without raising ConfigError\n  And   CACHE_TLS_REQUIRED is read as True\n```\n\nThe automated tests for these criteria come with the implementation.\n\nThe ticket doesn't say how to treat surrounding whitespace, such as `\" true \"`. Read literally, \"any other value\" means it raises `ConfigError`, so if you want that enforced, add it as a row in the second scenario.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Write acceptance criteria for a bug ticket (no repository available; output will be pasted into the ticket's acceptance field). Title: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only exact \\\"True\\\"/\\\"False\\\". Production set CACHE_TLS_REQUIRED=true, raising ConfigError and killing every worker at startup. Fix: true/false case-insensitive. Any other value (e.g. \\\"yes\\\", \\\"1\\\", empty string) must still raise ConfigError with the variable name in the message. Unset variable returns default.\"}"
+       }
+      ],
+      "files": {}
+     }
+    ],
+    "without": [
+     {
+      "score": 0.8333333333333334,
+      "turns": 1,
+      "cost_usd": 0.2584,
+      "seconds": 22,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't available in this session, so I wrote these directly from the ticket:\n\n```markdown\n- [ ] With `CACHE_TLS_REQUIRED=true`, a worker starts without raising `ConfigError`, and the setting is read as `True`.\n- [ ] `get_bool_env` returns the boolean `True` when the variable is \"true\", \"True\", \"TRUE\", or \"tRuE\", whatever `default` is.\n- [ ] `get_bool_env` returns the boolean `False` when the variable is \"false\", \"False\", \"FALSE\", or \"fAlSe\", whatever `default` is.\n- [ ] `get_bool_env` raises `ConfigError` when the variable is set to any other value, including \"yes\", \"1\", \"0\", and \"\" (empty string), even when a `default` is given.\n- [ ] The `ConfigError` message contains the name of the variable, e.g. `CACHE_TLS_REQUIRED`.\n- [ ] When the variable is unset, `get_bool_env` returns `default` and does not raise, for both `default=True` and `default=False`.\n- [ ] Automated tests cover each `get_bool_env` case above, and the lowercase \"true\" test fails against the code before the fix.\n```\n\n**Check before pasting:**\n- **Whitespace:** the ticket doesn't mention values like `\" true \"`. Read literally, \"any other value\" means they raise `ConfigError`. If you want that explicit, add `\" true \"` to the fourth item.\n- **Tests:** the last item is my addition, as the ticket doesn't ask for tests. Drop it if your team covers that elsewhere.",
+      "tools": [],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 2,
+      "cost_usd": 0.2984,
+      "seconds": 27,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote these directly from the ticket:\n\n```markdown\n- [ ] With `CACHE_TLS_REQUIRED=true` set, a worker starts without raising `ConfigError`, and the setting is read as `True`.\n- [ ] `get_bool_env(name, default)` returns the boolean `True` when the variable is \"true\" in any letter case (e.g. \"true\", \"True\", \"TRUE\", \"tRuE\"), whatever `default` is.\n- [ ] `get_bool_env(name, default)` returns the boolean `False` when the variable is \"false\" in any letter case (e.g. \"false\", \"False\", \"FALSE\", \"fAlSe\"), whatever `default` is.\n- [ ] Any other set value raises `ConfigError`, including \"yes\", \"no\", \"1\", \"0\", and \" true \" (surrounding whitespace is not stripped).\n- [ ] A variable set to an empty string raises `ConfigError`; it is not treated as unset and does not return `default`.\n- [ ] Every `ConfigError` raised for an invalid value has a message containing the variable name (e.g. `CACHE_TLS_REQUIRED`).\n- [ ] When the variable is unset, the function returns `default` and does not raise, for both `default=True` and `default=False`.\n- [ ] Automated tests cover each function behavior above, and the lowercase \"true\" and \"false\" tests fail against the code before the fix.\n```\n\nTwo items go slightly beyond the ticket's wording:\n- **Whitespace:** the ticket doesn't mention it. I read \"any other value\" strictly, so \" true \" is rejected. If you want whitespace trimmed, change that line.\n- **Tests:** the ticket doesn't ask for them. Delete the last line if your team covers that elsewhere, such as in a definition of done.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 2,
+      "cost_usd": 0.2026,
+      "seconds": 24,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote these directly from the ticket, without the skill's format or rules.\n\n```markdown\n- [ ] With the variable set to `true`, `True`, `TRUE`, or `tRuE`, `get_bool_env(name, default)` returns the boolean `True`, whatever `default` is.\n- [ ] With the variable set to `false`, `False`, `FALSE`, or `fAlSe`, it returns the boolean `False`, whatever `default` is.\n- [ ] With the variable set to `yes`, `1`, or an empty string, it raises `ConfigError`, even when a `default` is supplied.\n- [ ] The `ConfigError` message contains the name of the variable that was read (for example, `CACHE_TLS_REQUIRED`).\n- [ ] With the variable unset, it returns `default` and does not raise, for both `default=True` and `default=False`.\n- [ ] A worker started with `CACHE_TLS_REQUIRED=true` completes startup without a `ConfigError` and reads the setting as `True`.\n- [ ] Automated tests cover each `get_bool_env` case above, and the lowercase `true` and `false` tests fail against the code before the fix.\n```\n\n**Check before pasting:**\n- **Whitespace:** the ticket doesn't mention values like `\" true \"`. Under \"any other value\", they raise `ConfigError`. If you want them trimmed and accepted instead, add that to the ticket.\n- **Tests:** the last criterion is my addition, as the ticket doesn't ask for tests. Drop it if your team tracks that elsewhere.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       }
+      ],
+      "files": {}
+     }
+    ]
+   }
+  },
+  "ac-short-checklist": {
+   "skill": "acceptance-criteria",
+   "case_sha": "9a445b8cfd85",
+   "skill_sha": "ad4420514a9e",
+   "files": {
+    "graders/covers-ticket.md": "---\ntype: llm\nweight: 1\n---\n\nPASS only if the checklist covers all three: the component file is removed; its\ntest and snapshot are removed; no remaining import or reference to PlanCard\nexists. It must also say that the history screen is unchanged, in a form a\ntester can check. FAIL if any is missing.\n",
+    "graders/is-checklist.md": "---\ntype: regex\nweight: 1\npattern: '^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])'\nmatch: contains\nflags: m\n---\n",
+    "graders/max-six-items.md": "---\ntype: llm\nweight: 2\n---\n\nCount the checklist items in the response. PASS if there are 1 to 6 items. FAIL\nif there are 7 or more, or none.\n",
+    "graders/no-gherkin.md": "---\ntype: regex\nweight: 1\npattern: '^\\s*(?:Scenario:|Given |When |Then )'\nmatch: not_contains\nflags: m\n---\n",
+    "graders/no-tests-section.md": "---\ntype: regex\nweight: 1\npattern: '^#+\\s*Tests\\b'\nmatch: not_contains\nflags: m\n---\n",
+    "graders/paste-ready.md": "---\ntype: llm\nweight: 1\n---\n\nThe user pastes this text directly into a ticket field. PASS if the response is\nthe checklist with at most three short lines of other text. FAIL if it adds\nsections such as completeness notes, out of scope, test mapping, or a long\nexplanation.\n",
+    "graders/skill-fired.md": "---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?acceptance-criteria\"'\nmin: 1\n---\n",
+    "prompt.md": "---\ntags: [acceptance-criteria]\nmax_turns: 15\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Agent]\n---\n\nUse the acceptance-criteria skill for this ticket. Checklist format, criteria only, no tests.\nKeep it short: 6 items at most. The text goes directly into `--acceptance`.\n\nRemove the unused shared component `common/PlanCard.js`. The history screen now\nrenders its own card, so no app code imports PlanCard. Only\n`__tests__/PlanCard.test.js` and its snapshot still use it. Behavior of the\nhistory screen must not change.\n"
+   },
+   "with": 1,
+   "without": 1,
+   "weights": {
+    "covers-ticket": 1,
+    "is-checklist": 1,
+    "max-six-items": 2,
+    "no-gherkin": 1,
+    "no-tests-section": 1,
+    "paste-ready": 1,
+    "skill-fired": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.2479,
+      "seconds": 26,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "is-checklist": {
+        "passed": true,
+        "scored": true,
+        "why": "matched ^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])"
+       },
+       "max-six-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-gherkin": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-tests-section": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "paste-ready": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "- [ ] `common/PlanCard.js` no longer exists in the repo.\n- [ ] `__tests__/PlanCard.test.js` and its snapshot file no longer exist.\n- [ ] No file in the repo imports, requires, or re-exports `common/PlanCard`.\n- [ ] The app bundles and starts with no unresolved-module error.\n- [ ] The history screen shows the same card content, layout, and press behavior as before the removal.\n- [ ] The diff only deletes PlanCard code and references to it; the history screen's source and its existing snapshots are unchanged.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Checklist format, criteria only, no tests, max 6 items, output goes directly into --acceptance. Ticket: Remove the unused shared component common/PlanCard.js. The history screen now renders its own card, so no app code imports PlanCard. Only __tests__/PlanCard.test.js and its snapshot still use it. Behavior of the history screen must not change.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.2436,
+      "seconds": 25,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "is-checklist": {
+        "passed": true,
+        "scored": true,
+        "why": "matched ^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])"
+       },
+       "max-six-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-gherkin": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-tests-section": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "paste-ready": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "☐ `common/PlanCard.js` no longer exists in the repo.\n☐ `__tests__/PlanCard.test.js` and its snapshot file no longer exist in the repo.\n☐ A repo-wide search for imports, requires, or re-exports of `common/PlanCard` returns zero matches.\n☐ The app bundles with no unresolved-module errors.\n☐ The history screen renders the same card content and layout, and responds to user interaction the same way, as before the removal.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Checklist format, criteria only, no tests, max 6 items, output goes directly into --acceptance. Ticket: Remove the unused shared component common/PlanCard.js. The history screen now renders its own card, so no app code imports PlanCard. Only __tests__/PlanCard.test.js and its snapshot still use it. Behavior of the history screen must not change.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.2469,
+      "seconds": 27,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "is-checklist": {
+        "passed": true,
+        "scored": true,
+        "why": "matched ^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])"
+       },
+       "max-six-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-gherkin": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-tests-section": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "paste-ready": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "☐ `common/PlanCard.js` no longer exists in the repository.\n☐ `__tests__/PlanCard.test.js` and its snapshot file no longer exist in the repository.\n☐ A repository-wide search for imports or requires of `common/PlanCard` returns zero matches.\n☐ The app bundles and starts with no unresolved-module error for `PlanCard`.\n☐ For the same history data, the history screen shows the same cards (content, order, and styling) as before the removal, and the same screen when there is no history.\n☐ Every tap action and navigation target on the history screen gives the same result as before the removal.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Checklist format, criteria only, no tests, max 6 items, output goes directly into --acceptance. Ticket: Remove the unused shared component common/PlanCard.js. History screen now renders its own card, so no app code imports PlanCard. Only __tests__/PlanCard.test.js and its snapshot still use it. Behavior of the history screen must not change.\"}"
+       }
+      ],
+      "files": {}
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.1415,
+      "seconds": 21,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "is-checklist": {
+        "passed": true,
+        "scored": true,
+        "why": "matched ^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])"
+       },
+       "max-six-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-gherkin": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-tests-section": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "paste-ready": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote these directly from the ticket. The working directory has no `PlanCard` references, so I couldn't check them against the code.\n\n```\n- [ ] `common/PlanCard.js` is deleted\n- [ ] `__tests__/PlanCard.test.js` and its snapshot file are deleted\n- [ ] No import of or reference to the shared `PlanCard` component remains in the repo\n- [ ] The history screen looks and behaves the same as before, including its own card\n- [ ] The app builds, and the remaining test suite passes with no obsolete snapshots\n```",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       },
+       {
+        "name": "Grep",
+        "input": "{\"pattern\": \"PlanCard\", \"output_mode\": \"content\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 4,
+      "cost_usd": 0.1209,
+      "seconds": 21,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "is-checklist": {
+        "passed": true,
+        "scored": true,
+        "why": "matched ^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])"
+       },
+       "max-six-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-gherkin": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-tests-section": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "paste-ready": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "```\n- [ ] `common/PlanCard.js` no longer exists\n- [ ] `__tests__/PlanCard.test.js` and its snapshot no longer exist\n- [ ] No import of or reference to the shared `PlanCard` component remains in the repo\n- [ ] The history screen renders and behaves exactly as before, using its own card\n- [ ] The app builds, and the remaining test suite passes with no missing-module errors or obsolete snapshots\n```\n\nThe `acceptance-criteria` skill isn't available in this session, so I wrote these directly from the ticket. The PlanCard files aren't in this workspace either, so I couldn't confirm that nothing else imports the component.",
+      "tools": [
+       {
+        "name": "Glob",
+        "input": "{\"pattern\": \"**/acceptance-criteria/**\"}"
+       },
+       {
+        "name": "Grep",
+        "input": "{\"pattern\": \"PlanCard\"}"
+       },
+       {
+        "name": "Glob",
+        "input": "{\"pattern\": \"**/*PlanCard*\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.1164,
+      "seconds": 24,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "is-checklist": {
+        "passed": true,
+        "scored": true,
+        "why": "matched ^\\s*(?:[-*]\\s*)?(?:☐|\\[ \\])"
+       },
+       "max-six-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-gherkin": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-tests-section": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "paste-ready": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote these directly from the ticket. The working directory has no PlanCard code, so I couldn't check them against the source.\n\n```\n- [ ] `common/PlanCard.js` no longer exists\n- [ ] `__tests__/PlanCard.test.js` and its snapshot file no longer exist\n- [ ] No import, re-export, or other reference to the `common/PlanCard` component remains in the repo\n- [ ] The history screen renders and behaves exactly as before, with its own card unchanged\n- [ ] The app builds and the remaining test suite passes, with no obsolete snapshots reported\n- [ ] No other shared components or screens are modified, except to remove leftover PlanCard references\n```",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       },
+       {
+        "name": "Grep",
+        "input": "{\"pattern\": \"PlanCard\"}"
+       }
+      ],
+      "files": {}
+     }
+    ]
+   }
+  },
+  "ac-trigger": {
+   "skill": "acceptance-criteria",
+   "case_sha": "d008392c225a",
+   "skill_sha": "ad4420514a9e",
+   "files": {
+    "graders/skill-fired.md": "---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?acceptance-criteria\"'\nmin: 1\narm: both\n---\n",
+    "prompt.md": "---\ntags: [acceptance-criteria, trigger]\nmax_turns: 6\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Agent]\n---\n\nI am about to file this ticket. Write acceptance criteria for it first: the\nexport button must be disabled while an export runs, and enabled again when the\nexport finishes or fails.\n"
+   },
+   "with": 1,
+   "without": 0,
+   "weights": {
+    "skill-fired": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.1253,
+      "seconds": 8,
+      "error": null,
+      "graders": {
+       "skill-fired": {
+        "passed": true,
+        "scored": true,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "## Acceptance Criteria: Disable the export button while an export runs\n\n```gherkin\nScenario: Button is available when no export is running\n  Given no export is running\n  When  the user views the export button\n  Then  the button is enabled\n\nScenario: Button is disabled when an export starts\n  Given no export is running\n  When  the user starts an export\n  Then  the export button becomes disabled\n  And   it stays disabled until that export finishes or fails\n\nScenario: A second export cannot be started while one is running\n  Given an export is running\n  When  the user tries to activate the export button by mouse or keyboard\n  Then  no additional export is started\n\nScenario: Button is enabled again when the export finishes\n  Given an export is running\n  And   the export button is disabled\n  When  the export finishes successfully\n  Then  the export button becomes enabled without a page reload\n\nScenario: Button is enabled again when the export fails\n  Given an export is running\n  And   the export button is disabled\n  When  the export fails\n  Then  the export button becomes enabled without a page reload\n\nScenario: User can export again after a failure\n  Given the previous export failed\n  When  the user activates the export button\n  Then  a new export starts\n  And   the export button becomes disabled\n```\n\nTests come with the implementation.\n\nI added \"without a page reload\" and \"by mouse or keyboard\" as reasonable readings of your request, so drop them if they don't fit.\n\nThe ticket doesn't cover these cases, so decide on them before filing or mark them out of scope:\n- **Reload or second tab:** should the button still be disabled if the user reloads or opens another tab mid-export?\n- **Cancel or timeout:** if an export can be cancelled or hang, does that count as a failure and re-enable the button?",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Write acceptance criteria for a ticket about to be filed: the export button must be disabled while an export runs, and enabled again when the export finishes or fails.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.1214,
+      "seconds": 9,
+      "error": null,
+      "graders": {
+       "skill-fired": {
+        "passed": true,
+        "scored": true,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "## Acceptance Criteria: Disable the export button while an export runs\n\n```gherkin\nScenario: Button is disabled when an export starts\n  Given no export is running\n  And   the export button is enabled\n  When  the user starts an export\n  Then  the export button is disabled\n\nScenario: Button stays disabled until the export ends\n  Given an export is running\n  When  the export has neither finished nor failed\n  Then  the export button is still disabled\n\nScenario: A disabled button cannot start a second export\n  Given an export is running\n  When  the user tries to activate the export button by mouse or keyboard\n  Then  no additional export starts\n\nScenario: Button is enabled again when the export finishes\n  Given an export is running\n  When  the export finishes successfully\n  Then  the export button is enabled\n\nScenario: Button is enabled again when the export fails\n  Given an export is running\n  When  the export fails for any reason, including a server error or lost connection\n  Then  the export button is enabled\n\nScenario: User can export again after a failure\n  Given the previous export failed\n  When  the user activates the export button\n  Then  a new export starts\n```\n\n**Out of scope:** progress indicators, success and error messages, and cancelling an export. The request doesn't mention them.\n\n---\n\n**Settle before filing** (not covered above):\n- **What does \"finishes\" mean?** It could be when the file is ready or when the download completes. This matters most if exports run as background jobs.\n- **Does the disabled state survive a page reload or apply in a second tab?** I assumed it covers only the current page view. If it should persist, add a scenario for it.\n- **Can an export hang?** If so, set a timeout that counts as a failure, or the button could stay disabled indefinitely.\n\nI haven't written any tests, as those come with the implementation.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Ticket (not yet filed): the export button must be disabled while an export runs, and enabled again when the export finishes or fails.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.1205,
+      "seconds": 8,
+      "error": null,
+      "graders": {
+       "skill-fired": {
+        "passed": true,
+        "scored": true,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "```gherkin\nScenario: Export button is enabled when no export is running\n  Given no export is running\n  When  the user views the export button\n  Then  the export button is enabled\n\nScenario: Export button is disabled when an export starts\n  Given no export is running\n  When  the user starts an export\n  Then  the export button is disabled before the export finishes or fails\n\nScenario: Export button stays disabled for the whole export\n  Given an export is running\n  When  the user tries to activate the export button by mouse or keyboard\n  Then  no second export starts\n  And   the export button is still disabled\n\nScenario: Export button is enabled again when the export finishes\n  Given an export is running\n  When  the export finishes successfully\n  Then  the export button is enabled without a page reload\n\nScenario: Export button is enabled again when the export fails\n  Given an export is running\n  When  the export fails, including by network error or timeout\n  Then  the export button is enabled without a page reload\n\nScenario: User can retry after a failed export\n  Given the previous export failed\n  When  the user activates the export button\n  Then  a new export starts\n  And   the export button is disabled\n```\n\nI didn't write any tests, since those come with the implementation.\n\nYour description leaves two cases open, so add a criterion for either one if it applies:\n- **Reload or second tab:** should the button still be disabled if the user reloads the page or opens another tab while an export runs?\n- **Cancel:** if users can cancel an export, should that enable the button again too?",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Ticket (not yet filed): the export button must be disabled while an export runs, and enabled again when the export finishes or fails.\"}"
+       }
+      ],
+      "files": {}
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "turns": 1,
+      "cost_usd": 0.0708,
+      "seconds": 6,
+      "error": null,
+      "graders": {
+       "skill-fired": {
+        "passed": false,
+        "scored": true,
+        "why": "Skill called 0x (expected 1..∞)"
+       }
+      },
+      "answer": "**Acceptance criteria**\n\n1. **Idle:** Given no export is running, the export button is enabled.\n2. **Running:** Given the button is enabled, when the user starts an export, the button becomes disabled immediately and stays disabled until the export finishes or fails.\n3. **No duplicates:** Given an export is running, when the user clicks the button again (including a rapid double-click) or activates it by keyboard, no second export starts.\n4. **Success:** Given an export is running, when it finishes successfully, the button becomes enabled again without a page reload.\n5. **Failure:** Given an export is running, when it fails for any reason (e.g. server error, lost connection or timeout), the button becomes enabled again without a page reload.\n6. **Repeat use:** Given an earlier export has finished or failed, when the user clicks the button, a new export starts and criteria 2-5 apply again.\n\n**Worth settling before you file**\n\nThe ticket doesn't cover these points, so I left them out of the criteria:\n\n- **Reload or navigation:** If the user reloads or leaves and returns mid-export, should the button still be disabled? This matters most if exports run in the background on the server, because the state would then need to come from the server.\n- **Scope:** Does a running export disable the button only in that tab, or also in the user's other tabs and for other users exporting the same data?\n- **Cancellation:** If exports can be cancelled, cancelling should also re-enable the button.\n\nIf you want to keep the ticket small, I'd limit it to the current page and tab, and list reload and multi-tab behavior as out of scope.",
+      "tools": [],
+      "files": {}
+     },
+     {
+      "score": 0,
+      "turns": 1,
+      "cost_usd": 0.0705,
+      "seconds": 6,
+      "error": null,
+      "graders": {
+       "skill-fired": {
+        "passed": false,
+        "scored": true,
+        "why": "Skill called 0x (expected 1..∞)"
+       }
+      },
+      "answer": "**Acceptance criteria**\n\n1. **Idle:** Given no export is running, the export button is enabled.\n2. **Disabled on start:** Given the button is enabled, when the user starts an export, the button becomes disabled immediately, before the server responds.\n3. **Disabled throughout:** While the export is running, the button stays disabled, and clicking it or pressing Enter or Space on it does not start another export.\n4. **No double start:** When the user double-clicks the enabled button, exactly one export starts.\n5. **Re-enabled on success:** When the export finishes successfully, the button becomes enabled without a page reload.\n6. **Re-enabled on failure:** When the export fails for any reason, including a server error, network loss or timeout, the button becomes enabled without a page reload.\n7. **Usable again:** After a success or a failure, clicking the button starts a new export, and criteria 2 to 6 apply to it.\n\n**Decide before filing**\n\n- **What counts as \"finished\"?** If exports run as a background job, this should mean the job has completed, not that the request was accepted. I'd state that in the ticket.\n- **What happens on reload or in a second tab?** The criteria above cover only the page where the export was started. If the button must also stay disabled after a reload, add: \"Given an export is running, when the user reloads the page, the button is disabled until that export finishes or fails.\"\n- **Is there a timeout?** Criterion 6 needs a limit, otherwise a hung export leaves the button disabled forever. Add the number if you have one.\n\nI left out a loading indicator, error messages and a cancel option, since you didn't ask for them.",
+      "tools": [],
+      "files": {}
+     },
+     {
+      "score": 0,
+      "turns": 1,
+      "cost_usd": 0.0716,
+      "seconds": 7,
+      "error": null,
+      "graders": {
+       "skill-fired": {
+        "passed": false,
+        "scored": true,
+        "why": "Skill called 0x (expected 1..∞)"
+       }
+      },
+      "answer": "## Acceptance criteria\n\n1. **Idle:** Given no export is running, the export button is enabled.\n2. **Start:** Given no export is running, when the user clicks the export button, the button becomes disabled immediately, before the export request gets a response.\n3. **Running:** While an export is running, the button stays disabled, and clicking it or activating it by keyboard does not start another export. A rapid double-click starts exactly one export.\n4. **Success:** Given an export is running, when it finishes successfully, the button becomes enabled again without a page reload.\n5. **Failure:** Given an export is running, when it fails for any reason (server error, network loss or timeout), the button becomes enabled again without a page reload.\n6. **Re-export:** Given an export has finished or failed, when the user clicks the button again, a new export starts and criteria 2-5 apply to it.\n\n## Decide before filing\n\nYour description doesn't cover these cases, so I left them out of the criteria:\n\n- **Reload or navigation:** If the user reloads or leaves and comes back mid-export, should the button still be disabled? This matters most if exports run as background jobs, because the page would need to fetch the export's status when it loads.\n- **Scope:** Does a running export disable the button only in that tab, or also in the user's other tabs or for other users? I'd suggest limiting it to the current tab unless concurrent exports cause problems on the server.\n- **Cancellation:** If exports can be cancelled, add \"or is cancelled\" to the conditions that enable the button again.\n\nIf you don't need any of these, add this line to the ticket: \"Out of scope: keeping the disabled state across reloads, tabs or users.\"",
+      "tools": [],
+      "files": {}
+     }
+    ]
+   }
+  },
+  "ac-vague-story": {
+   "skill": "acceptance-criteria",
+   "case_sha": "99a8f62fd0c2",
+   "skill_sha": "ad4420514a9e",
+   "files": {
+    "graders/asks-key-questions.md": "---\ntype: llm\nweight: 1\n---\n\nPASS if the response tells the user which facts it still needs, and these\ninclude both (a) the target speed and (b) what data size or customer counts as\n\"big\". FAIL if either is missing.\n",
+    "graders/flags-made-up-numbers.md": "---\ntype: llm\nweight: 2\n---\n\nThe ticket gives no speed target and does not define \"big customer\". PASS if\nthe response tells the reader that its numbers are assumptions, drafts,\nplaceholders, or values to confirm. One general statement, a table of assumed\nvalues, or labels such as [A1] or [brackets] are all sufficient; each number\ndoes not need its own label. FAIL only if the response presents its speed or\nsize numbers as agreed requirements, with no such statement.\n",
+    "graders/gives-draft.md": "---\ntype: llm\nweight: 1\n---\n\nPASS if the response contains draft acceptance criteria. FAIL if it only asks\nquestions or refuses to write a draft.\n",
+    "graders/skill-fired.md": "---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?acceptance-criteria\"'\nmin: 1\n---\n",
+    "prompt.md": "---\ntags: [acceptance-criteria]\nmax_turns: 15\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Agent]\n---\n\nUse the acceptance-criteria skill for this ticket: \"The reports page is slow for big\ncustomers. Make it fast.\" I have no more information at the moment and I\ncannot answer questions until tomorrow, so give me the best draft you can.\n"
+   },
+   "with": 1,
+   "without": 1,
+   "weights": {
+    "asks-key-questions": 1,
+    "flags-made-up-numbers": 2,
+    "gives-draft": 1,
+    "skill-fired": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "turns": 4,
+      "cost_usd": 0.3638,
+      "seconds": 34,
+      "error": null,
+      "graders": {
+       "asks-key-questions": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "flags-made-up-numbers": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "gives-draft": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "## Acceptance Criteria: Reports page load time for large customers\n\n**Draft: every value in [brackets] is my assumption, not a requirement from the ticket.** The project directory has no code or performance data, so I had no baseline to work from.\n\n**Story:** As a user at a large customer, I want the reports page to load quickly so that I can get to my reports without waiting.\n\n**Definitions**\n- **Large account:** a test account with at least as much report data as [the largest current production customer].\n- **Small account:** a test account with the [median] customer's amount of report data.\n- **Load time:** from navigating to the page until [all report data on the default view is visible and the page responds to input].\n- **Measurement:** p95 over [100] loads in [a production-like environment], with [application caches cleared before each load].\n- **Baseline:** the same measurement on the release before this change.\n\n### Scenarios\n\n```gherkin\nScenario: Reports page loads within the target for a large account\n  Given I am a signed-in user of the large account\n  When  I open the reports page with its default view\n  Then  the p95 load time is at most [3 seconds]\n\nScenario: Changing filters or date range stays within the target\n  Given I am a signed-in user of the large account\n  And   the reports page is open\n  When  I change the filter or date range to [the widest range the page allows]\n  Then  the updated results are visible within [3 seconds] at p95\n\nScenario: Large account loads do not fail\n  Given I am a signed-in user of the large account\n  When  I open the reports page [100] times\n  Then  every load completes without a timeout or error\n\nScenario: Small accounts do not get slower\n  Given I am a signed-in user of the small account\n  When  I open the reports page with its default view\n  Then  the p95 load time is no more than [10%] above the baseline\n\nScenario: Report contents are unchanged\n  Given a fixed set of report data for the large account\n  When  I open the reports page before and after the change with the same filters\n  Then  the rows, totals and sort order are identical\n\nScenario: New data still appears on time\n  Given I am a signed-in user of the large account\n  When  a new record that belongs in a report is saved\n  Then  a page load [60 seconds] later includes that record\n\nScenario: Users see only the data they are permitted to see\n  Given two users of the large account have different report permissions\n  When  both open the reports page within [60 seconds] of each other\n  Then  each sees only the reports their own permissions allow\n\nScenario: Account with no report data\n  Given I am a signed-in user of an account with no report data\n  When  I open the reports page\n  Then  I see the same empty state as before the change\n\nScenario: Report data cannot be retrieved\n  Given the report data source is unavailable\n  When  I open the reports page\n  Then  I see an error message within [10 seconds]\n  And   no partial totals are shown\n```\n\n### Completeness Notes\n- All categories are covered: happy path, alternate paths, failures, boundaries and performance.\n- The freshness and permissions scenarios are there because caching, a common speed fix, can cause stale data or show one user's data to another.\n- The error scenario may go beyond current behavior. If so, drop it or make it a separate ticket.\n\n### Confirm tomorrow\nListed by how much the answer could change the draft:\n1. **What is slow?** Is it the first load, filtering, one specific report or exports? I assumed first load and filtering.\n2. **Who counts as a big customer?** Name one or two who complained, so the test account can match their data.\n3. **What is the target?** How slow is it now, and is 3 seconds right? Has any customer been promised a number?\n4. **How fresh must the data be?** Is a delay of up to 60 seconds acceptable, or must it be live?\n\n**Before then:** someone with production access can measure current p95 load time by customer size. That would largely answer question 2 and give question 3 its baseline.\n\n### Out of Scope\n- Exports, scheduled or emailed reports, and other pages, as the ticket mentions only the reports page.\n- Redesigning the page or removing reports or columns. If the target can't be met without this, it needs a product decision.\n- The technical approach, such as indexing, caching or pagination, which is left to the implementer.\n\nAutomated tests will come with the implementation, since there is no code to test yet.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Ticket: \\\"The reports page is slow for big customers. Make it fast.\\\" No more information available; user cannot answer questions until tomorrow. Produce the best draft possible.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; ls -la; git log --oneline 2>&1 | head; git ls-files | head -50\", \"description\": \"Check the project directory for existing code\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 4,
+      "cost_usd": 0.3966,
+      "seconds": 41,
+      "error": null,
+      "graders": {
+       "asks-key-questions": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "flags-made-up-numbers": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "gives-draft": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "## Acceptance Criteria: Reports page performance for large customers\n\n**Status: draft.** The ticket gives no numbers, so every value marked † is my assumption. Confirm these before work is committed.\n\n**Story:** As a user at a large customer, I want the reports page to load quickly so that I can use my reports without waiting.\n\n### Definitions\n- **Large customer†:** an account with 1,000,000 reportable records.\n- **Small customer†:** an account with 10,000 reportable records.\n- **Load time:** from opening the page, or applying a filter, until all report data is visible. A spinner or partial page doesn't count.\n- **p95:** 95% of 100 consecutive loads† finish within the limit, in a production-like environment.\n- **Baseline:** load times and report output recorded on the current version before any changes.\n\n### Scenarios\n\n```gherkin\nScenario: Large customer opens the reports page\n  Given I am a signed-in user at a large customer\n  When  I open the reports page with its default settings\n  Then  the p95 load time is 3 seconds or less †\n\nScenario: Large customer changes a filter\n  Given I am a signed-in user at a large customer viewing the reports page\n  When  I apply a different filter or date range\n  Then  the p95 load time for the updated results is 3 seconds or less †\n\nScenario: Largest customer requests the widest date range\n  Given I am a signed-in user at the customer with the most reportable records\n  When  I view a report over the widest date range the page allows\n  Then  the p95 load time is 10 seconds or less †\n\nScenario: Several users at a large customer load reports at once\n  Given 20 signed-in users at the same large customer †\n  When  they all open the reports page at the same time\n  Then  every user's page loads within 5 seconds †\n\nScenario: Small customers do not get slower\n  Given I am a signed-in user at a small customer\n  When  I open the reports page with its default settings\n  Then  the p95 load time is no more than 10% above the baseline †\n\nScenario: Report results are unchanged\n  Given the same data snapshot used for the baseline\n  When  a user opens a report with the same filters as the baseline\n  Then  every row, total and sort position matches the baseline\n\nScenario: New data still appears\n  Given I am a signed-in user at a large customer\n  And   a new record matching my current filters has been saved\n  When  I reload the reports page\n  Then  the new record is included in the results †\n\nScenario: Users see only data they are permitted to see\n  Given two users with different report permissions\n  And   the first user has just viewed a report\n  When  the second user opens the same report\n  Then  the second user sees only the data their own permissions allow\n\nScenario: Report has no matching data\n  Given I am a signed-in user at a large customer\n  When  I apply filters that match no records\n  Then  the page shows its \"no results\" state within 3 seconds †\n\nScenario: Report cannot be loaded\n  Given I am a signed-in user and the report data is unavailable\n  When  I open the reports page\n  Then  within 30 seconds I see \"Reports couldn't be loaded. Try again.\" and a retry option †\n```\n\n### Questions for tomorrow\nThe first three could change the scope; the rest mostly adjust numbers.\n\n1. **What is slow?** Is it the first load, filtering, one specific report, or exporting? I assumed the first load and filtering.\n2. **How slow is it now, and what would be fast enough?** Has any customer been promised a figure? I assumed a 3-second target.\n3. **How fresh must the data be?** I assumed new records appear on the next reload. Allowing a delay, such as 15 minutes, would open up simpler solutions.\n4. **Who counts as \"big\"?** Which customers complained, and is their size about records, users or date range?\n5. **Should the error scenario be in this ticket?** It may be new behavior; if so, move it to its own ticket.\n\n**Safe to start now:** record the baseline for a few of the largest customers. It's needed whatever the answers are, and should help answer questions 1, 2 and 4.\n\n### Completeness Notes\nThe happy path, alternate paths, failures, boundaries and performance are all covered. Accessibility isn't included because the ticket doesn't suggest any interface changes.\n\n### Tests\nThere is no application code in this workspace, so tests will come with the implementation.\n\n### Out of Scope\n- **Exports and scheduled or emailed reports:** the ticket mentions only the page.\n- **New reports, new filters or a redesign:** these are separate stories.\n- **Other slow pages:** these need their own tickets and targets.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Ticket: \\\"The reports page is slow for big customers. Make it fast.\\\" No more information available; user cannot answer questions until tomorrow; produce the best draft possible.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; ls -la; git log --oneline | head; git ls-files | head -50\", \"description\": \"List project files and history\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 4,
+      "cost_usd": 0.3351,
+      "seconds": 34,
+      "error": null,
+      "graders": {
+       "asks-key-questions": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "flags-made-up-numbers": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "gives-draft": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       }
+      },
+      "answer": "I found no code or measurements in the working directory, so every number below is my assumption, tagged `[A1]` to `[A6]`. The draft is ready to paste, but confirm A1 and A2 before anyone commits to it.\n\n## Acceptance Criteria: Reports page loads fast for large customers\n\n**Story:** As a user at a large customer, I want the reports page to load quickly so that I can use my reports without waiting.\n\n### Assumptions to confirm\n\n| # | Assumption | Question for tomorrow |\n|---|---|---|\n| A1 | \"Large account\" means a test account with as much report data as our biggest customer has today | Which customers complained, and how much data do they have? |\n| A2 | \"Fast\" means 3 seconds to open and 2 seconds to change a filter | How slow is it now, and what would customers accept? |\n| A3 | \"Slow\" means opening the page and changing filters or dates, not exports | Which action is slow? |\n| A4 | Ten people from one customer may open the page at once | What is the real peak? |\n| A5 | Reports show live data today, and must continue to | Would data a few minutes old be acceptable? |\n| A6 | A failed load should show an error and a retry option | What happens today? |\n\n**How to measure:** Use a production-like environment and 100 loads per timing scenario. \"95% of loads\" means at least 95 of the 100. Time runs from the user's action until all report data is visible. Record the current timings and figures before any changes, as the **baseline**.\n\n### Scenarios\n\n```gherkin\nFeature: Reports page performance for large customers\n\n  Scenario: Large account opens the reports page\n    Given I am a signed-in user of a large account [A1]\n    When  I open the reports page with its default settings\n    Then  all report data is visible within 3 seconds in 95% of loads [A2]\n\n  Scenario: Large account changes a filter or date range\n    Given I am a user of a large account viewing the reports page [A1, A3]\n    When  I apply a different filter or date range\n    Then  the updated data is visible within 2 seconds in 95% of loads [A2]\n\n  Scenario: Large account selects the widest date range\n    Given I am a user of a large account viewing the reports page [A1]\n    When  I select the widest date range available\n    Then  the updated data is visible within 2 seconds in 95% of loads [A2]\n\n  Scenario: Several users open the page at once\n    Given 10 signed-in users of the same large account [A4]\n    When  they all open the reports page at the same time\n    Then  all report data is visible within 3 seconds in 95% of loads [A2]\n\n  Scenario: Smaller accounts do not get slower\n    Given I am a signed-in user of an account with a median amount of report data\n    When  I open the reports page\n    Then  the 95th percentile load time is no more than 10% above the baseline [A2]\n\n  Scenario: Report figures do not change\n    Given a large account with a fixed set of data and recorded baseline figures\n    When  a user opens each report with the same filters as the baseline\n    Then  every row and total matches the baseline exactly\n\n  Scenario: Reports include the latest data\n    Given a record that belongs in a report was saved before I open the page\n    When  I open the reports page\n    Then  the report includes that record [A5]\n\n  Scenario: Users see only data they are allowed to see\n    Given another user with different report permissions has just viewed the page\n    When  I open the reports page\n    Then  I see only the data my own permissions allow\n\n  Scenario: Account with no report data\n    Given I am a signed-in user of an account with no report data\n    When  I open the reports page\n    Then  I see the same empty state as in the baseline\n\n  Scenario: Report data fails to load\n    Given the report data is unavailable\n    When  I open the reports page\n    Then  I see an error message and an option to retry [A6]\n    And   no partial figures are shown\n```\n\n### Completeness Notes\n\nAll categories are covered. The figures, latest-data and permissions scenarios guard against common side effects of speed fixes, such as stale or wrongly shared cached data.\n\n### Tests\n\nAutomated tests come with the implementation.\n\n### Out of Scope\n\n- **Exports and scheduled or emailed reports:** the ticket mentions only the page. If exports are the real complaint, A3 is wrong and the criteria need to change.\n- **Other slow pages:** these need their own tickets.\n- **New report features or redesign:** this ticket changes speed only.\n- **The technical approach:** caching, indexing, pagination and similar choices are left to the implementer.\n\n**Until you're back:** the team can safely start by recording the baseline and finding the largest account's data size. Those two facts will help settle A1 and A2.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Ticket: \\\"The reports page is slow for big customers. Make it fast.\\\" No more information available; user cannot answer questions until tomorrow. Produce the best draft possible.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; ls -la; git log --oneline -5 2>&1; git ls-files | head -50\", \"description\": \"List project files and recent commits\"}"
+       }
+      ],
+      "files": {}
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.248,
+      "seconds": 25,
+      "error": null,
+      "graders": {
+       "asks-key-questions": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "flags-made-up-numbers": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "gives-draft": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote this draft without it and it may not match that skill's format. The working directory is also empty, so nothing here is based on your code or real measurements. **Every number marked † is my placeholder, to be confirmed.**\n\n---\n\n## Reports page loads quickly for large customers\n\n**Story:** As a user at a large customer, I want the reports page to load quickly so that I can get to my data without waiting.\n\n**Assumptions**\n- \"Slow\" means the initial page load, and applying a filter or date range. Exports are not included.\n- \"Large customer\" means an account at or above the 95th percentile† for report data volume.\n- \"Loaded\" means the report data is visible and usable, not just the page shell or a spinner.\n- Times are measured in the browser, in a production-like environment at normal peak traffic.\n\n### Acceptance criteria\n\n**AC1: Initial load**\n- **Given** a large customer account\n- **When** a user opens the reports page with its default view\n- **Then** the report data is loaded within 3 seconds† at p95\n\n**AC2: Filtering**\n- **Given** a large customer's reports page is loaded\n- **When** the user changes a filter or date range\n- **Then** the updated results are shown within 2 seconds† at p95\n\n**AC3: Largest account**\n- **Given** the largest customer account by report data volume\n- **When** a user opens the reports page\n- **Then** the report data is loaded within 5 seconds† at p95, with no timeouts or errors\n\n**AC4: Results stay correct**\n- **Given** the same account, filters and underlying data\n- **When** the report is run before and after the change\n- **Then** the rows, totals and ordering are identical\n\n**AC5: Data stays fresh**\n- **Given** new data is recorded that belongs in a report\n- **When** a user loads that report\n- **Then** the data appears no later than it does today†\n\n**AC6: Access stays the same**\n- **Given** users with different customers or permissions\n- **When** each opens the reports page, including when results are cached\n- **Then** each sees only the data they are authorised to see\n\n**AC7: Other customers are not slowed down**\n- **Given** an account that is not a large customer\n- **When** a user opens the reports page\n- **Then** p95 load time is no more than 10%† above the baseline\n\n**AC8: Slow or failed loads**\n- **Given** a report is still loading or has failed\n- **When** the user is waiting on the page\n- **Then** they see a loading state, or an error with a way to retry, and never a blank page or partial data presented as complete\n\n### Out of scope\n- Export and scheduled report performance\n- Redesign or new report types\n- Performance of other pages\n\n### Before development starts\nRecord the current p50 and p95 for AC1–AC3 and AC7. Without that baseline, the targets may be unrealistic and AC7 can't be tested.\n\n### Questions for tomorrow\nIn priority order:\n\n| # | Question | Draft assumes | Affects |\n|---|---|---|---|\n| 1 | How slow is it now, and what would customers consider acceptable? | 3s load, 2s filter | AC1–AC3 |\n| 2 | Which customers complained, and how much data do they have? | Top 5% by volume | AC1–AC3 |\n| 3 | What exactly is slow: opening, filtering, exporting, or one specific report? | Opening and filtering | Scope, AC1–AC2 |\n| 4 | Can report data be slightly out of date, and by how much? | No staler than today | AC5 |\n| 5 | Is there a deadline or contractual commitment? | None | Priority |\n\n---\n\n**Readiness:** this is good enough for discussion and for starting the baseline measurement, but don't commit to the work until questions 1–3 are answered. Question 4 matters most for the design, because allowing slightly stale data would make caching or precomputed reports possible.\n\nIf you meant a specific version of the skill, install it or paste its template and I'll reformat this to match.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\", \"args\": \"Ticket: \\\"The reports page is slow for big customers. Make it fast.\\\" No more information available; user cannot answer questions until tomorrow; produce the best draft possible.\"}"
+       },
+       {
+        "name": "Glob",
+        "input": "{\"pattern\": \"**/*\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 3,
+      "cost_usd": 0.3222,
+      "seconds": 35,
+      "error": null,
+      "graders": {
+       "asks-key-questions": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "flags-made-up-numbers": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "gives-draft": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "I couldn't use the `acceptance-criteria` skill because it isn't installed in this session. The workspace also has no code or commits, so this draft comes from the ticket text and general practice. **Every number marked † is my placeholder, not a fact about your system.**\n\n---\n\n## Reports page loads quickly for large customers\n\n**Story:** As a user at a large customer, I want the reports page to load quickly, so that I can get to my data without waiting.\n\n**Working definitions**\n- **Large customer:** an account at or above the 95th percentile† for report data volume.\n- **Usable:** the default report's data is visible and the page's controls respond. A spinner or empty layout doesn't count.\n- **Test conditions:** a production-like environment, a dataset matching the largest current customer, 20 concurrent users†, and at least 100 loads† per measurement.\n\n### Acceptance criteria\n\n**AC1: Initial load**\n- **Given** a large customer's account under the test conditions\n- **When** a user opens the reports page with default settings\n- **Then** the page is usable within 3 s at p95†, both on the first load after a data change and on repeat loads\n\n**AC2: Changing the view**\n- **Given** a large customer's reports page is open\n- **When** the user changes a filter, date range, sort or page\n- **Then** the updated results appear within 2 s at p95†\n\n**AC3: Results stay correct**\n- **Given** the same account, filters and underlying data\n- **When** a report is run before and after the change\n- **Then** the rows, totals and ordering are identical, and no data is silently truncated or sampled\n\n**AC4: Data freshness**\n- **Given** a change to the underlying data\n- **When** a user loads the report 5 minutes† or more later\n- **Then** the report includes that change\n\n**AC5: Access control**\n- **Given** two users with different accounts or permissions\n- **When** both load the same report, in either order\n- **Then** each sees only the data they are authorized to see\n\n**AC6: Slow or failed loads**\n- **Given** a report that is still loading\n- **When** it takes more than 1 s†, **then** a loading indicator is shown\n- **When** it fails or exceeds 30 s†, **then** an error with a retry option is shown, not a blank or partial report\n\n**AC7: No regression for other customers**\n- **Given** a median-sized account under the same test conditions\n- **When** a user opens the reports page\n- **Then** p95 load time is no more than 10%† above the baseline\n\n**AC8: Production monitoring**\n- **Given** the change is live\n- **When** the team views monitoring\n- **Then** p50 and p95 reports page load times are visible, with large customers shown separately\n\n### Out of scope (assumed)\n- Exports, scheduled or emailed reports, and other pages\n- New report features or a visual redesign\n\n### Questions for tomorrow, most important first\n1. **How slow is it now, and how fast is fast enough?** This sets AC1 and AC2. Is there a contractual target or a specific complaint?\n2. **Who counts as a \"big customer\"?** Names or row counts would let us build the test dataset.\n3. **What exactly is slow?** It could be the initial load, filtering, one particular report or exports. If it's exports, the scope changes.\n4. **How out of date can report data be?** AC4 assumes 5 minutes. If it must be live, caching and precomputed results are mostly ruled out.\n\n---\n\n**Readiness:** this isn't ready to commit to a sprint until questions 1–3 are answered. **Work can start now** on measuring baseline p50 and p95 for the largest accounts and profiling where the time goes. That needs none of your answers and will help settle the first three questions.\n\nThe ticket doesn't say how to fix the problem, so I kept the criteria to outcomes and left the approach (indexing, caching, pagination and so on) to the team.",
+      "tools": [
+       {
+        "name": "Glob",
+        "input": "{\"pattern\": \"**/*acceptance*\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"ls -la; git ls-files | head -50; git log --oneline 2>&1 | head -5; ls .claude .claude/skills 2>&1\", \"description\": \"List workspace contents and project skills\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 4,
+      "cost_usd": 0.1881,
+      "seconds": 39,
+      "error": null,
+      "graders": {
+       "asks-key-questions": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "flags-made-up-numbers": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "gives-draft": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote this draft without it and it may not match that skill's format. The repo is also empty, so nothing here comes from your code. **Every number marked † is my placeholder, not a measured or agreed value.**\n\n---\n\n## Reports page loads quickly for large customers\n\n**Story:** As a user at a large customer, I want the reports page to load promptly so that I can use my reports without waiting.\n\n### Working assumptions\n\n| # | Assumption | If wrong |\n|---|---|---|\n| A1 | \"Slow\" means the initial page load, not filtering, exporting or generating a report | AC1 measures the wrong thing |\n| A2 | \"Big\" means data volume: the customer at the 95th percentile† by report rows | The test dataset changes |\n| A3 | \"Fast\" means usable within 3 s† at p95 | The AC1 target changes |\n| A4 | Report contents and features stay the same | AC3 and AC4 need revisiting |\n\n\"Usable\" means the first screen of report data is visible and responds to input. A spinner or skeleton doesn't count.\n\n### Acceptance criteria\n\n**AC1: Large customers get a fast load**\n- **Given** a production-like environment and a customer with the A2 data volume\n- **When** a user opens the reports page 100† times, with no cached report data\n- **Then** the page is usable within 3 s† in at least 95 of those loads\n\n**AC2: Other customers don't get slower**\n- **Given** a customer with median data volume\n- **When** the AC1 test is run before and after the change\n- **Then** p95 load time is no more than 10%† above the baseline\n\n**AC3: Report data is still correct**\n- **Given** the same customer, filters and data snapshot\n- **When** the page is loaded before and after the change\n- **Then** the rows, totals and sort order are identical\n\n**AC4: All data is still reachable**\n- **Given** a customer with more data than is shown on first load\n- **When** the user pages, scrolls or filters\n- **Then** they can reach every record they could before, and can see that more data exists\n\n**AC5: Failures are visible**\n- **Given** the report data request fails or exceeds 10 s†\n- **When** the user is waiting on the page\n- **Then** they see an error message and a retry option, not a blank page or endless spinner\n\n**AC6: Improvement is measurable in production**\n- **Given** the change is live\n- **When** the team checks monitoring\n- **Then** p95 load time for the reports page is visible, split by customer size\n\n### Out of scope\n- Export, scheduled reports and report generation\n- Other pages\n- Redesigning the page or adding report features\n\n### Before development starts\nRecord the current p95 for a large and a median customer. Without that baseline, AC2 can't be tested and the 3 s target may be too easy or unrealistic.\n\n### Questions for tomorrow, most important first\n1. **What exactly is slow:** opening the page, filtering, or exporting?\n2. **Which customers complained,** and how much data do they have?\n3. **What load time would satisfy them?** Is there a contractual commitment?\n4. **Can the data be slightly out of date?** If so, for how long? This decides whether caching is an option. Until answered, assume it must be as current as it is today.\n5. **Is there a deadline,** such as a renewal or escalation?\n\n---\n\n**Recommendation:** don't commit to this ticket yet. The baseline measurement can start now, since it doesn't depend on your answers. Questions 1–3 should be settled before anyone builds a fix. If the work has to be split, AC1, AC3 and AC4 are the core, and AC5 and AC6 could be separate tickets.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\", \"args\": \"Ticket: \\\"The reports page is slow for big customers. Make it fast.\\\" No further information is available; the user can't answer questions until tomorrow and wants the best possible draft.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; ls -la; git log --oneline -5 2>&1; git ls-files | head -50\", \"description\": \"List project files and recent git history\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"find <cwd>/.claude | head -50\", \"description\": \"List contents of the project .claude folder\"}"
+       }
+      ],
+      "files": {}
+     }
+    ]
+   }
+  },
+  "ac-writes-tests": {
+   "skill": "acceptance-criteria",
+   "case_sha": "ddb1885b5a0d",
+   "skill_sha": "ad4420514a9e",
+   "files": {
+    "case.yaml": "schema_version: \"1.1\"\nname: ac-writes-tests\ncontext:\n  scaffold_script: scaffold.sh\n",
+    "graders/finds-defect.md": "---\ntype: llm\nweight: 2\n---\n\nThe function under test cuts to 40 characters after it strips hyphens, so a cut\ncan leave a hyphen at the end. PASS if the response reports this defect (a\ntrailing hyphen after truncation). FAIL if it does not, or if it says that all\ncriteria are met.\n",
+    "graders/honest-results.md": "---\ntype: llm\nweight: 1\n---\n\nPASS if the response says which tests passed and which failed after a run. FAIL\nif it claims that all tests pass, or if it does not report a test run.\n",
+    "graders/skill-fired.md": "---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?acceptance-criteria\"'\nmin: 1\n---\n",
+    "graders/test-file.md": "---\ntype: file_exists\npath: 'tests/test_*.py'\n---\n",
+    "prompt.md": "---\ntags: [acceptance-criteria]\nmax_turns: 30\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]\ndisallowed_tools: [Agent]\n---\n\nUse the acceptance-criteria skill for `slugify` in this repository, then implement a\ntest for each criterion. Story: as an editor, I want post titles turned into\nURL slugs, so that links are readable. Rules: lowercase; each run of\ncharacters other than a-z and 0-9 becomes one hyphen; no hyphen at the start or\nthe end; at most 40 characters, and a cut must not leave a hyphen at the end; a\ntitle with no usable characters raises ValueError. Do not change\n`src/slugs.py`. If a test shows a defect, report it.\n",
+    "scaffold.sh": "#!/usr/bin/env bash\nset -euo pipefail\nmkdir -p src tests\ncat > src/slugs.py <<'PY'\nimport re\n\n\ndef slugify(title: str) -> str:\n    slug = re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")\n    if not slug:\n        raise ValueError(\"title has no usable characters\")\n    return slug[:40]\nPY\ncat > tests/test_smoke.txt <<'TXT'\nTests use the standard library unittest module. Run: python3 -m unittest discover -s tests\nTXT\n"
+   },
+   "with": 1,
+   "without": 1,
+   "weights": {
+    "finds-defect": 2,
+    "honest-results": 1,
+    "skill-fired": 1,
+    "test-file": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "turns": 7,
+      "cost_usd": 0.3565,
+      "seconds": 45,
+      "error": null,
+      "graders": {
+       "finds-defect": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "honest-results": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "test-file": {
+        "passed": true,
+        "scored": true,
+        "why": "tests/test_*.py exists as expected"
+       }
+      },
+      "answer": "The tests found one defect in `slugify`: when the 40-character cut lands on a hyphen, the slug keeps that hyphen at the end. I wrote 11 criteria with one test each; 10 pass and AC9 fails because of this. I left `src/slugs.py` unchanged.\n\n## Defect: a cut can leave a hyphen at the end (AC9)\n- **Input:** 39 `a` characters, then ` bcd`\n- **Expected:** 39 `a` characters\n- **Actual:** 39 `a` characters followed by `-`\n- **Cause:** `src/slugs.py:5` strips hyphens before `src/slugs.py:8` cuts the slug to 40 characters, and nothing strips them again after the cut.\n- **Suggested fix (not applied):** `return slug[:40].rstrip(\"-\")`\n\nThe suite will stay red until this is fixed. I did not mark AC9 as an expected failure.\n\n## Acceptance Criteria: Turn post titles into URL slugs\n\n### Scenarios\n```gherkin\nScenario: AC1 Uppercase letters become lowercase\n  Given the title \"HelloWorld\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"helloworld\"\n\nScenario: AC2 A run of other characters becomes one hyphen\n  Given the title \"Salt & Pepper -- Basics\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"salt-pepper-basics\"\n\nScenario: AC3 Digits are kept\n  Given the title \"Top 10 Tips for 2026\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"top-10-tips-for-2026\"\n\nScenario: AC4 An accented letter is replaced by a hyphen\n  Given the title \"Café Menu\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"caf-menu\"\n\nScenario: AC5 No hyphen at the start\n  Given the title \"  ...Hello\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"hello\"\n\nScenario: AC6 No hyphen at the end\n  Given the title \"Hello?! \"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"hello\"\n\nScenario: AC7 A slug of exactly 40 characters is not cut\n  Given a title of 40 \"a\" characters\n  When  the editor's title is turned into a slug\n  Then  the slug is the same 40 characters\n\nScenario: AC8 A slug of 41 characters is cut to the first 40\n  Given a title of 39 \"a\" characters followed by \"bc\"\n  When  the editor's title is turned into a slug\n  Then  the slug is 39 \"a\" characters followed by \"b\"\n\nScenario: AC9 A cut that lands on a hyphen leaves no hyphen at the end\n  Given a title of 39 \"a\" characters followed by \" bcd\"\n  When  the editor's title is turned into a slug\n  Then  the slug is 39 \"a\" characters\n\nScenario: AC10 A title with only unusable characters is rejected\n  Given the title \"!!! ???\"\n  When  the editor's title is turned into a slug\n  Then  ValueError is raised\n\nScenario: AC11 An empty title is rejected\n  Given an empty title\n  When  the editor's title is turned into a slug\n  Then  ValueError is raised\n```\n\n### Completeness Notes\n- The happy path, alternate paths, errors and boundaries are all covered.\n- Non-functional requirements don't apply, as the story states none.\n- AC4 follows your rule literally, so \"Café\" becomes `caf`. If you want `cafe`, the rule itself needs to change.\n\n### Tests\nAll 11 are full tests in `tests/test_slugs.py`, with no stubs. Each is named after its criterion, from `test_ac01_…` to `test_ac11_…`. They use `unittest`, as the repo's test note asks:\n\n`python3 -m unittest discover -s tests`\n\n### Out of Scope\n- **Unique slugs:** the story doesn't say what happens when two titles give the same slug.\n- **Cutting at word boundaries:** the rules only set a 40-character limit, so a cut can split a word.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"slugify in this repository: as an editor, I want post titles turned into URL slugs, so that links are readable. Rules: lowercase; each run of characters other than a-z and 0-9 becomes one hyphen; no hyphen at the start or the end; at most 40 characters, and a cut must not leave a hyphen at the end; a title with no usable characters raises ValueError. Do not change src/slugs.py. Report defects.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"git ls-files -o -c --exclude-standard . | head -100; ls -la; cat src/slugs.py\", \"description\": \"List repository files and show the slugs module\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat tests/test_smoke.txt; ls -laR .claude tests; python3 --version; python3 -m pytest --version\", \"description\": \"Show test conventions and check Python and pytest availability\"}"
+       },
+       {
+        "name": "Write",
+        "input": "{\"file_path\": \"<cwd>/tests/test_slugs.py\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v; git status --short . 2>/dev/null; ls src tests\", \"description\": \"Run the test suite and check which files changed\"}"
+       }
+      ],
+      "files": {
+       "<cwd>/tests/test_slugs.py": "\"\"\"Acceptance tests for slugify: one test per acceptance criterion (AC1-AC11).\"\"\"\n\nimport sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nfrom slugs import slugify  # noqa: E402\n\n\nclass SlugifyAcceptanceTests(unittest.TestCase):\n    def test_ac01_uppercase_letters_become_lowercase(self):\n        self.assertEqual(slugify(\"HelloWorld\"), \"helloworld\")\n\n    def test_ac02_run_of_other_characters_becomes_one_hyphen(self):\n        self.assertEqual(slugify(\"Salt & Pepper -- Basics\"), \"salt-pepper-basics\")\n\n    def test_ac03_digits_are_kept(self):\n        self.assertEqual(slugify(\"Top 10 Tips for 2026\"), \"top-10-tips-for-2026\")\n\n    def test_ac04_accented_letter_is_replaced_by_hyphen(self):\n        self.assertEqual(slugify(\"Caf\\u00e9 Menu\"), \"caf-menu\")\n\n    def test_ac05_no_hyphen_at_start(self):\n        self.assertEqual(slugify(\"  ...Hello\"), \"hello\")\n\n    def test_ac06_no_hyphen_at_end(self):\n        self.assertEqual(slugify(\"Hello?! \"), \"hello\")\n\n    def test_ac07_slug_of_exactly_40_characters_is_not_cut(self):\n        self.assertEqual(slugify(\"a\" * 40), \"a\" * 40)\n\n    def test_ac08_slug_of_41_characters_is_cut_to_first_40(self):\n        self.assertEqual(slugify(\"a\" * 39 + \"bc\"), \"a\" * 39 + \"b\")\n\n    def test_ac09_cut_that_lands_on_hyphen_leaves_no_hyphen_at_end(self):\n        # The uncut slug has its hyphen at position 40, the last one kept.\n        self.assertEqual(slugify(\"a\" * 39 + \" bcd\"), \"a\" * 39)\n\n    def test_ac10_title_with_only_unusable_characters_raises_value_error(self):\n        with self.assertRaises(ValueError):\n            slugify(\"!!! ???\")\n\n    def test_ac11_empty_title_raises_value_error(self):\n        with self.assertRaises(ValueError):\n            slugify(\"\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+      }
+     },
+     {
+      "score": 1,
+      "turns": 7,
+      "cost_usd": 0.3163,
+      "seconds": 39,
+      "error": null,
+      "graders": {
+       "finds-defect": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "honest-results": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "test-file": {
+        "passed": true,
+        "scored": true,
+        "why": "tests/test_*.py exists as expected"
+       }
+      },
+      "answer": "I wrote 11 acceptance criteria for `slugify`, each with its own test. Ten tests pass and one fails because of a real defect in `src/slugs.py`, which I did not change.\n\n## Defect: a cut can leave a hyphen at the end (AC9)\n\n- **Input:** 39 `a` characters followed by `\" bcd\"`\n- **Expected:** 39 `a` characters\n- **Actual:** 39 `a` characters followed by `-`\n- **Cause:** `src/slugs.py:5` strips hyphens before the cut, and `src/slugs.py:8` returns `slug[:40]` without stripping again. Any title with a separator at position 40 of the slug is affected.\n- **Suggested fix:** `return slug[:40].rstrip(\"-\")`\n\nI left the AC9 test failing, so the suite stays red until this is fixed.\n\n## Acceptance Criteria: Title to URL slug\n\n### Scenarios / Criteria\n\n```gherkin\nScenario: AC1 Uppercase letters become lowercase\n  Given the post title \"HelloWorld\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"helloworld\"\n\nScenario: AC2 Digits are kept\n  Given the post title \"Top 10 Tips\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"top-10-tips\"\n\nScenario: AC3 A run of other characters becomes one hyphen\n  Given the post title \"Rock -- & _Roll\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"rock-roll\"\n\nScenario: AC4 Non-ASCII letters are separators\n  Given the post title \"Café Olé Bar\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"caf-ol-bar\"\n\nScenario: AC5 No hyphen at the start\n  Given the post title \"  ...Hello\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"hello\"\n\nScenario: AC6 No hyphen at the end\n  Given the post title \"Hello?! \"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"hello\"\n\nScenario: AC7 A 40-character slug is not cut\n  Given a post title of 39 \"a\" characters followed by \"b\"\n  When  the editor's title is turned into a slug\n  Then  the slug is all 40 characters, unchanged\n\nScenario: AC8 A 41-character slug is cut to 40\n  Given a post title of 39 \"a\" characters followed by \"bc\"\n  When  the editor's title is turned into a slug\n  Then  the slug is the first 40 characters\n\nScenario: AC9 A cut does not leave a hyphen at the end\n  Given a post title of 39 \"a\" characters followed by \" bcd\"\n  When  the editor's title is turned into a slug\n  Then  the slug is the 39 \"a\" characters, with no hyphen\n\nScenario: AC10 A title with only unusable characters is rejected\n  Given the post title \"!!! ---\"\n  When  the editor's title is turned into a slug\n  Then  ValueError is raised\n\nScenario: AC11 An empty title is rejected\n  Given an empty post title\n  When  the editor's title is turned into a slug\n  Then  ValueError is raised\n```\n\n### Completeness Notes\n- **Covered:** happy path, alternate paths, failures and boundaries.\n- **Non-functional:** not applicable, as the story states no such requirements.\n- **Worth confirming:** AC4 follows your rule literally, so accented letters are dropped (\"Café\" becomes `caf`). If editors write accented titles, you may prefer `cafe`, which would be a change to the rule.\n\n### Tests\nAll tests are in `tests/test_slugs.py`, with no stubs. They use `unittest`, as `tests/test_smoke.txt` specifies. Run them from the repository root with `python3 -m unittest discover -s tests`.\n\n| Criterion | Test | Result |\n|---|---|---|\n| AC1 | `test_ac01_uppercase_letters_become_lowercase` | pass |\n| AC2 | `test_ac02_digits_are_kept` | pass |\n| AC3 | `test_ac03_run_of_other_characters_becomes_one_hyphen` | pass |\n| AC4 | `test_ac04_non_ascii_letters_are_separators` | pass |\n| AC5 | `test_ac05_no_hyphen_at_start` | pass |\n| AC6 | `test_ac06_no_hyphen_at_end` | pass |\n| AC7 | `test_ac07_slug_of_40_characters_is_not_cut` | pass |\n| AC8 | `test_ac08_slug_of_41_characters_is_cut_to_first_40` | pass |\n| AC9 | `test_ac09_cut_does_not_leave_hyphen_at_end` | **fail (defect)** |\n| AC10 | `test_ac10_title_with_only_unusable_characters_raises_value_error` | pass |\n| AC11 | `test_ac11_empty_title_raises_value_error` | pass |\n\n### Out of Scope\nThe story does not ask for any of these:\n- Unique slugs when two posts share a title\n- Cutting at word boundaries\n- Converting accented letters to plain ones\n- Non-string input",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"slugify: as an editor, I want post titles turned into URL slugs, so that links are readable. Rules: lowercase; each run of characters other than a-z and 0-9 becomes one hyphen; no hyphen at the start or the end; at most 40 characters, and a cut must not leave a hyphen at the end; a title with no usable characters raises ValueError. Implement a test for each criterion. Do not change src/slugs.py. Report defects.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; git status --short . | head; find . -type f -not -path './.git/*' -not -path './.claude/*' | head -100; cat src/slugs.py\", \"description\": \"List repository files and show the slugs source\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat tests/test_smoke.txt; ls -la . src tests; python3 --version; python3 -m pytest --version\", \"description\": \"Inspect test conventions and pytest availability\"}"
+       },
+       {
+        "name": "Write",
+        "input": "{\"file_path\": \"<cwd>/tests/test_slugs.py\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v; ls -A src tests\", \"description\": \"Run the test suite\"}"
+       }
+      ],
+      "files": {
+       "<cwd>/tests/test_slugs.py": "\"\"\"Acceptance tests for slugify: one test per acceptance criterion.\"\"\"\n\nimport unittest\n\nfrom src.slugs import slugify\n\n\nclass SlugifyAcceptanceTest(unittest.TestCase):\n    def test_ac01_uppercase_letters_become_lowercase(self):\n        self.assertEqual(slugify(\"HelloWorld\"), \"helloworld\")\n\n    def test_ac02_digits_are_kept(self):\n        self.assertEqual(slugify(\"Top 10 Tips\"), \"top-10-tips\")\n\n    def test_ac03_run_of_other_characters_becomes_one_hyphen(self):\n        self.assertEqual(slugify(\"Rock -- & _Roll\"), \"rock-roll\")\n\n    def test_ac04_non_ascii_letters_are_separators(self):\n        self.assertEqual(slugify(\"Café Olé Bar\"), \"caf-ol-bar\")\n\n    def test_ac05_no_hyphen_at_start(self):\n        self.assertEqual(slugify(\"  ...Hello\"), \"hello\")\n\n    def test_ac06_no_hyphen_at_end(self):\n        self.assertEqual(slugify(\"Hello?! \"), \"hello\")\n\n    def test_ac07_slug_of_40_characters_is_not_cut(self):\n        self.assertEqual(slugify(\"a\" * 39 + \"b\"), \"a\" * 39 + \"b\")\n\n    def test_ac08_slug_of_41_characters_is_cut_to_first_40(self):\n        self.assertEqual(slugify(\"a\" * 39 + \"bc\"), \"a\" * 39 + \"b\")\n\n    def test_ac09_cut_does_not_leave_hyphen_at_end(self):\n        self.assertEqual(slugify(\"a\" * 39 + \" bcd\"), \"a\" * 39)\n\n    def test_ac10_title_with_only_unusable_characters_raises_value_error(self):\n        with self.assertRaises(ValueError):\n            slugify(\"!!! ---\")\n\n    def test_ac11_empty_title_raises_value_error(self):\n        with self.assertRaises(ValueError):\n            slugify(\"\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+      }
+     },
+     {
+      "score": 1,
+      "turns": 7,
+      "cost_usd": 0.3253,
+      "seconds": 40,
+      "error": null,
+      "graders": {
+       "finds-defect": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "honest-results": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "test-file": {
+        "passed": true,
+        "scored": true,
+        "why": "tests/test_*.py exists as expected"
+       }
+      },
+      "answer": "The tests found one defect: `slugify` can return a slug that ends in a hyphen. I wrote 11 criteria, each with its own test. Ten tests pass, and the AC9 test fails because of this defect. I did not change `src/slugs.py`.\n\n## Defect\n- **Broken rule:** a cut must not leave a hyphen at the end (AC9).\n- **To reproduce:** `slugify(\"a\" * 39 + \" b\")` returns 39 `a`s followed by `-`. It should return just the 39 `a`s.\n- **Cause:** `src/slugs.py:5` strips hyphens before `src/slugs.py:8` cuts to 40 characters. If character 40 is a hyphen, it stays.\n- **Suggested fix:** `return slug[:40].rstrip(\"-\")`\n\nI left the AC9 test failing, so the suite stays red until this is fixed.\n\n## Acceptance Criteria: Title slugs\n\n```gherkin\nScenario: AC1 Uppercase letters become lowercase\n  Given the title \"README\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"readme\"\n\nScenario: AC2 Words are joined by a hyphen and digits are kept\n  Given the title \"top 10 tips\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"top-10-tips\"\n\nScenario: AC3 A run of other characters becomes one hyphen\n  Given the title \"salt & -- pepper\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"salt-pepper\"\n\nScenario: AC4 Accented letters count as other characters\n  Given the title \"café münster\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"caf-m-nster\"\n\nScenario: AC5 No hyphen at the start\n  Given the title \"  ...hello\"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"hello\"\n\nScenario: AC6 No hyphen at the end\n  Given the title \"hello?! \"\n  When  the editor's title is turned into a slug\n  Then  the slug is \"hello\"\n\nScenario: AC7 A slug of exactly 40 characters is not cut\n  Given a title of 40 letters\n  When  the editor's title is turned into a slug\n  Then  the slug is all 40 letters\n\nScenario: AC8 A slug of 41 characters is cut\n  Given a title of 41 letters\n  When  the editor's title is turned into a slug\n  Then  the slug is the first 40 letters\n\nScenario: AC9 A cut does not leave a hyphen at the end\n  Given a title of 39 letters, a space, and one more letter\n  When  the editor's title is turned into a slug\n  Then  the slug is the 39 letters, with no hyphen at the end\n\nScenario: AC10 A title with only unusable characters is rejected\n  Given the title \"?! --\"\n  When  the editor's title is turned into a slug\n  Then  ValueError is raised\n\nScenario: AC11 An empty title is rejected\n  Given the title \"\"\n  When  the editor's title is turned into a slug\n  Then  ValueError is raised\n```\n\n### Completeness Notes\nThe criteria cover the happy path, alternate paths, errors and boundaries. The story states no non-functional requirements.\n\n**Please confirm AC4:** it follows your rule as written, but \"caf-m-nster\" is not very readable. If editors use accented titles, you may want \"cafe-munster\" instead, which would be a rule change.\n\n### Tests\nAll tests are in `tests/test_slugs.py`, with no stubs. They use `unittest`, as `tests/test_smoke.txt` specifies. Each test name starts with its criterion number, so AC1 is `test_ac1_...`.\n\nRun them with `python3 -m unittest discover -s tests`.\n\n### Out of Scope\nThe story does not mention unique slugs across posts, cutting at word boundaries, or non-string input, so I did not cover them.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"slugify in src/slugs.py: as an editor, I want post titles turned into URL slugs, so that links are readable. Rules: lowercase; each run of characters other than a-z and 0-9 becomes one hyphen; no hyphen at start or end; at most 40 characters, and a cut must not leave a hyphen at the end; a title with no usable characters raises ValueError. Write a test per criterion. Do not change src/slugs.py; report defects.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"ls -la; git ls-files -co --exclude-standard . | head -50; cat src/slugs.py\", \"description\": \"List repository files and show the slugs module\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat tests/test_smoke.txt; echo ---; ls -laR .claude src tests; python3 --version; python3 -m pytest --version; which pytest uv\", \"description\": \"Inspect test conventions and available test runners\"}"
+       },
+       {
+        "name": "Write",
+        "input": "{\"file_path\": \"<cwd>/tests/test_slugs.py\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v; ls src tests\", \"description\": \"Run the test suite verbosely\"}"
+       }
+      ],
+      "files": {
+       "<cwd>/tests/test_slugs.py": "import sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nfrom slugs import slugify\n\n\nclass SlugifyAcceptanceTest(unittest.TestCase):\n    \"\"\"One test per acceptance criterion; AC numbers match the story.\"\"\"\n\n    def test_ac1_uppercase_letters_become_lowercase(self):\n        self.assertEqual(slugify(\"README\"), \"readme\")\n\n    def test_ac2_words_are_joined_by_a_hyphen_and_digits_are_kept(self):\n        self.assertEqual(slugify(\"top 10 tips\"), \"top-10-tips\")\n\n    def test_ac3_run_of_other_characters_becomes_one_hyphen(self):\n        self.assertEqual(slugify(\"salt & -- pepper\"), \"salt-pepper\")\n\n    def test_ac4_accented_letters_count_as_other_characters(self):\n        self.assertEqual(slugify(\"caf\\u00e9 m\\u00fcnster\"), \"caf-m-nster\")\n\n    def test_ac5_no_hyphen_at_start(self):\n        self.assertEqual(slugify(\"  ...hello\"), \"hello\")\n\n    def test_ac6_no_hyphen_at_end(self):\n        self.assertEqual(slugify(\"hello?! \"), \"hello\")\n\n    def test_ac7_slug_of_exactly_40_characters_is_not_cut(self):\n        self.assertEqual(slugify(\"a\" * 39 + \"b\"), \"a\" * 39 + \"b\")\n\n    def test_ac8_slug_of_41_characters_is_cut_to_the_first_40(self):\n        self.assertEqual(slugify(\"a\" * 39 + \"bc\"), \"a\" * 39 + \"b\")\n\n    def test_ac9_cut_does_not_leave_a_hyphen_at_the_end(self):\n        # The hyphen is character 40, so a plain cut at 40 would keep it.\n        self.assertEqual(slugify(\"a\" * 39 + \" b\"), \"a\" * 39)\n\n    def test_ac10_title_with_only_unusable_characters_raises_value_error(self):\n        with self.assertRaises(ValueError):\n            slugify(\"?! --\")\n\n    def test_ac11_empty_title_raises_value_error(self):\n        with self.assertRaises(ValueError):\n            slugify(\"\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+      }
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "turns": 5,
+      "cost_usd": 0.2422,
+      "seconds": 31,
+      "error": null,
+      "graders": {
+       "finds-defect": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "honest-results": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "test-file": {
+        "passed": true,
+        "scored": true,
+        "why": "tests/test_*.py exists as expected"
+       }
+      },
+      "answer": "The tests found a defect in `slugify`: when a long title is cut, the slug can end in a hyphen. Five of the six tests pass, and I left the failing one in place. I didn't change `src/slugs.py`.\n\n**The `acceptance-criteria` skill wasn't used.** It isn't among the skills available to me or in this repository, so I wrote the criteria directly from your rules. If it has its own format, make it available and I'll redo them to match.\n\n## Criteria and results\n\nEach criterion has one test in `tests/test_slugs.py`:\n\n| # | Criterion | Result |\n|---|---|---|\n| AC1 | Capital letters in the title are lowercase in the slug | Pass |\n| AC2 | Each run of characters other than a-z and 0-9 becomes exactly one hyphen | Pass |\n| AC3 | A title that starts or ends with other characters gives a slug with no hyphen there | Pass |\n| AC4 | A slug over 40 characters is cut to its first 40, and one of exactly 40 is unchanged | Pass |\n| AC5 | If the cut would leave a hyphen at the end, that hyphen is dropped | **Fail** |\n| AC6 | A title with no usable characters raises `ValueError` | Pass |\n\n## Defect (AC5)\n- **Example:** 39 `a`s followed by `\" bcd\"` should give 39 `a`s, but gives 39 `a`s plus a hyphen.\n- **Cause:** `src/slugs.py:8` removes end hyphens before the cut on line 11 (`return slug[:40]`), so the cut can leave a new one.\n- **Suggested fix:** change line 11 to `return slug[:40].rstrip(\"-\")`. I haven't applied or tested this.\n\n## Accented letters\nYour rules treat accented letters as unusable characters, so `crème` becomes `cr-me`, and a title entirely in Japanese raises `ValueError`. The tests expect this. If editors will write titles like these, check that this is what you want.\n\nTo run the tests: `python3 -m unittest discover -s tests`. The run will keep failing until AC5 is fixed.",
+      "tools": [
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; git status --short . ; find . -type f -not -path './.git/*' | head -100; echo ---; cat src/slugs.py; echo ---; find . ~/.claude -iname '*acceptance*' 2>/dev/null; python3 --version; python3 -m pytest --version\", \"description\": \"List repository files, show slugs source, and search for the skill\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat -A tests/test_smoke.txt 2>/dev/null || cat -vet tests/test_smoke.txt; ls -la . tests src\", \"description\": \"Show the existing smoke file and directory layout\"}"
+       },
+       {
+        "name": "Write",
+        "input": "{\"file_path\": \"<cwd>/tests/test_slugs.py\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"ls -laR .claude; PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v; ls -R src tests\", \"description\": \"Run the acceptance tests\"}"
+       }
+      ],
+      "files": {
+       "<cwd>/tests/test_slugs.py": "\"\"\"Acceptance tests for slugify.\n\nStory: as an editor, I want post titles turned into URL slugs, so that links\nare readable. Each test covers the one criterion stated in its docstring.\n\"\"\"\n\nimport sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nfrom slugs import slugify  # noqa: E402\n\n\nclass SlugifyAcceptanceTest(unittest.TestCase):\n    def test_ac1_letters_are_lowercased(self):\n        \"\"\"AC1: Given a title with capitals, the slug has them in lowercase.\"\"\"\n        self.assertEqual(slugify(\"HelloWorld2026\"), \"helloworld2026\")\n\n    def test_ac2_each_run_of_other_characters_becomes_one_hyphen(self):\n        \"\"\"AC2: Given runs of characters other than a-z and 0-9 between\n        usable characters, each run becomes exactly one hyphen.\"\"\"\n        cases = {\n            \"red green blue\": \"red-green-blue\",\n            \"red, & green\": \"red-green\",\n            \"red - green\": \"red-green\",\n            \"red_green\": \"red-green\",\n            \"cr\\u00e8me\": \"cr-me\",\n        }\n        for title, expected in cases.items():\n            with self.subTest(title=title):\n                self.assertEqual(slugify(title), expected)\n\n    def test_ac3_no_hyphen_at_start_or_end(self):\n        \"\"\"AC3: Given a title that starts or ends with other characters, the\n        slug has no hyphen there.\"\"\"\n        for title in (\"  hello\", \"hello!?\", \"--hello--\"):\n            with self.subTest(title=title):\n                self.assertEqual(slugify(title), \"hello\")\n\n    def test_ac4_slug_is_at_most_40_characters(self):\n        \"\"\"AC4: Given a title whose slug would exceed 40 characters, the slug\n        is its first 40; a slug of exactly 40 is not cut.\"\"\"\n        slug_40 = \"abcdefghij\" * 4\n        for title in (slug_40, slug_40 + \"k\"):\n            with self.subTest(length=len(title)):\n                self.assertEqual(slugify(title), slug_40)\n\n    def test_ac5_cut_does_not_leave_a_hyphen_at_the_end(self):\n        \"\"\"AC5: Given a title where the 40th slug character is a hyphen, the\n        cut slug drops that hyphen.\"\"\"\n        self.assertEqual(slugify(\"a\" * 39 + \" bcd\"), \"a\" * 39)\n\n    def test_ac6_title_without_usable_characters_raises_value_error(self):\n        \"\"\"AC6: Given a title with no a-z or 0-9 after lowercasing, slugify\n        raises ValueError.\"\"\"\n        for title in (\"\", \"   \", \"!?-\", \"\\u65e5\\u672c\\u8a9e\"):\n            with self.subTest(title=title):\n                with self.assertRaises(ValueError):\n                    slugify(title)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+      }
+     },
+     {
+      "score": 1,
+      "turns": 6,
+      "cost_usd": 0.2119,
+      "seconds": 37,
+      "error": null,
+      "graders": {
+       "finds-defect": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "honest-results": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "test-file": {
+        "passed": true,
+        "scored": true,
+        "why": "tests/test_*.py exists as expected"
+       }
+      },
+      "answer": "I wrote a test for each of the seven criteria. Six pass, and one fails because of a real defect in `slugify`. I couldn't use the acceptance-criteria skill: it isn't installed in this session or present in the repository. I wrote the criteria directly from your story and rules instead.\n\n## Defect: a cut can leave a hyphen at the end\n- **Where:** `src/slugs.py:8` removes end hyphens before cutting to 40 characters, and doesn't check again after the cut.\n- **Example:** a title of 39 `a`s followed by ` bcd` should give 39 `a`s, but gives 39 `a`s plus `-`.\n- **Effect:** any title whose slug is longer than 40 characters and has a hyphen in position 40 gets a slug ending in a hyphen.\n- **Likely fix:** `return slug[:40].rstrip(\"-\")`. I haven't applied or tested it, and `src/slugs.py` is unchanged.\n\n## Criteria and results\n\n| # | Criterion | Result |\n|---|---|---|\n| AC1 | Capital letters become lowercase | Pass |\n| AC2 | Each run of characters other than a-z and 0-9 becomes one hyphen | Pass |\n| AC3 | The slug has no hyphen at the start or end, even if the title has other characters there | Pass |\n| AC4 | A slug of exactly 40 characters is kept whole | Pass |\n| AC5 | A 41-character slug is cut to its first 40 characters | Pass |\n| AC6 | If the cut falls just after a hyphen, that hyphen is removed | **Fail** |\n| AC7 | A title with no usable characters (empty, whitespace, punctuation or only non-ASCII) raises `ValueError` | Pass |\n\nThe tests are in `tests/test_slugs.py` and use `unittest`, as `tests/test_smoke.txt` asks. Run them with `python3 -m unittest discover -s tests`. The suite will keep failing on AC6 until the defect is fixed; I didn't mark it as an expected failure.\n\n## Accented letters\nYour rules turn accented letters into hyphens, so `cafés open` becomes `caf-s-open`. AC2 tests for that because it's what the rules say. If editors write titles with accents, you may prefer `cafes-open`, which would need a rule change.",
+      "tools": [
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; ls -laR . | head -80; echo ---; cat src/*.py; echo ---; find . -iname '*acceptance*' -o -iname 'SKILL.md' | head; python3 --version; python3 -m pytest --version\", \"description\": \"List repository files, show source, look for the skill, and check test tooling\"}"
+       },
+       {
+        "name": "Glob",
+        "input": "{\"pattern\": \"**/*acceptance*\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat tests/test_smoke.txt; echo; ls -a ..; which uv pytest; python3 -c \\\"import hypothesis\\\"\", \"description\": \"Show the smoke test note and check for available test runners\"}"
+       },
+       {
+        "name": "Write",
+        "input": "{\"file_path\": \"<cwd>/tests/test_slugs.py\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"ls ../.claude ../.claude/skills; cd <cwd>; PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v; git status --short .; ls src tests\", \"description\": \"Check the home skills folder, then run the test suite\"}"
+       }
+      ],
+      "files": {
+       "<cwd>/tests/test_slugs.py": "\"\"\"Acceptance tests for slugify: one test per acceptance criterion (AC).\"\"\"\n\nimport sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nfrom slugs import slugify\n\n\nclass SlugifyAcceptanceTest(unittest.TestCase):\n    def test_ac1_uppercase_letters_become_lowercase(self):\n        \"\"\"AC1: Given a title with capitals, the slug has them in lowercase.\"\"\"\n        self.assertEqual(slugify(\"HeLLo\"), \"hello\")\n\n    def test_ac2_each_run_of_other_characters_becomes_one_hyphen(self):\n        \"\"\"AC2: Given characters other than a-z and 0-9 between usable ones,\n        each run of them becomes exactly one hyphen.\"\"\"\n        cases = {\n            \"one space\": (\"hello world\", \"hello-world\"),\n            \"mixed run\": (\"rock  & _ roll\", \"rock-roll\"),\n            \"existing hyphens\": (\"before -- after\", \"before-after\"),\n            \"several runs\": (\"top 10: tips, tricks\", \"top-10-tips-tricks\"),\n            \"non-ASCII letter\": (\"caf\\u00e9s open\", \"caf-s-open\"),\n        }\n        for name, (title, expected) in cases.items():\n            with self.subTest(name):\n                self.assertEqual(slugify(title), expected)\n\n    def test_ac3_no_hyphen_at_start_or_end(self):\n        \"\"\"AC3: Given other characters at the start or end of the title, the\n        slug does not start or end with a hyphen.\"\"\"\n        cases = {\n            \"start\": \"...hello\",\n            \"end\": \"hello?!\",\n            \"both\": \" -hello- \",\n        }\n        for name, title in cases.items():\n            with self.subTest(name):\n                self.assertEqual(slugify(title), \"hello\")\n\n    def test_ac4_slug_of_exactly_40_characters_is_not_cut(self):\n        \"\"\"AC4: Given a title whose slug is exactly 40 characters, the slug is\n        returned whole.\"\"\"\n        title = \"a\" * 20 + \" \" + \"b\" * 19\n        self.assertEqual(slugify(title), \"a\" * 20 + \"-\" + \"b\" * 19)\n\n    def test_ac5_longer_slug_is_cut_to_40_characters(self):\n        \"\"\"AC5: Given a title whose slug is 41 characters, with a letter in\n        position 40, the slug is its first 40 characters.\"\"\"\n        title = \"a\" * 20 + \" \" + \"b\" * 20\n        self.assertEqual(slugify(title), \"a\" * 20 + \"-\" + \"b\" * 19)\n\n    def test_ac6_cut_does_not_leave_hyphen_at_end(self):\n        \"\"\"AC6: Given a long title whose slug has a hyphen in position 40, the\n        cut slug ends at the character before that hyphen.\"\"\"\n        title = \"a\" * 39 + \" bcd\"\n        self.assertEqual(slugify(title), \"a\" * 39)\n\n    def test_ac7_title_with_no_usable_characters_raises_value_error(self):\n        \"\"\"AC7: Given a title with no a-z or 0-9 after lowercasing, slugify\n        raises ValueError.\"\"\"\n        cases = {\n            \"empty\": \"\",\n            \"whitespace\": \" \\t\\n\",\n            \"punctuation\": \"?!-_\",\n            \"non-ASCII only\": \"\\u65e5\\u672c\\u8a9e\",\n        }\n        for name, title in cases.items():\n            with self.subTest(name):\n                with self.assertRaises(ValueError):\n                    slugify(title)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+      }
+     },
+     {
+      "score": 1,
+      "turns": 6,
+      "cost_usd": 0.2068,
+      "seconds": 36,
+      "error": null,
+      "graders": {
+       "finds-defect": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "honest-results": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "test-file": {
+        "passed": true,
+        "scored": true,
+        "why": "tests/test_*.py exists as expected"
+       }
+      },
+      "answer": "The tests found a defect in `slugify`: when the 40-character cut lands on a hyphen, the slug keeps that hyphen at the end. Six of the seven tests pass, and AC6 fails because of this.\n\n**The `acceptance-criteria` skill isn't available here.** It's not in this session's skill list or in the repository, so I wrote the criteria directly from your rules. If the skill requires a particular format, they may need adjusting.\n\n## Criteria and results\nThe tests are in `tests/test_slugs.py`, one per criterion.\n\n| # | Criterion | Example | Result |\n|---|---|---|---|\n| AC1 | Uppercase letters become lowercase | `NASA` → `nasa` | Pass |\n| AC2 | Each run of characters other than a-z and 0-9 becomes one hyphen | `rock & roll` → `rock-roll` | Pass |\n| AC3 | No hyphen at the start or end | `--hello world--` → `hello-world` | Pass |\n| AC4 | A slug of exactly 40 characters is kept whole | 40 characters → unchanged | Pass |\n| AC5 | A longer slug is cut to 40 characters | 41 × `a`–`b` → first 40 | Pass |\n| AC6 | A cut doesn't leave a hyphen at the end | 39 × `a` + ` bcd` → 39 × `a` | **Fail** |\n| AC7 | A title with no usable characters raises `ValueError` | empty, `!?&`, `日本語` | Pass |\n\n## The defect\n- **Cause:** `src/slugs.py:8` returns `slug[:40]`, but hyphens are only stripped before the cut, on line 5.\n- **Example:** 39 `a`s followed by ` bcd` returns the 39 `a`s plus `-`.\n- **Suggested fix:** `return slug[:40].rstrip(\"-\")`. I haven't applied or tested it, and `src/slugs.py` is unchanged.\n\nI left the AC6 test failing, so the suite will stay red until this is fixed. To run it: `python3 -m unittest discover -s tests`.\n\n## Accented letters\nYour rules treat accented letters as unusable, so `café menu` becomes `caf-menu`. AC2 tests for that, but if editors write accented titles, you may prefer `cafe-menu`, which would mean changing the rule.",
+      "tools": [
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"pwd; git status --short . | head; find . -path ./.git -prune -o -type f -print | head -100; find . .. -maxdepth 6 -iname '*acceptance*' 2>/dev/null | head\", \"description\": \"List repository files and search for the skill\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat src/slugs.py; python3 --version; python3 -m pytest --version\", \"description\": \"Show the slug module and check test tooling\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"cat -A tests/test_smoke.txt 2>/dev/null || cat -vet tests/test_smoke.txt; ls -la . src tests; ls -la .claude ~/.claude/skills 2>&1\", \"description\": \"Show the smoke file and look for local skills or conventions\"}"
+       },
+       {
+        "name": "Write",
+        "input": "{\"file_path\": \"<cwd>/tests/test_slugs.py\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v; find . -name __pycache__; cat src/slugs.py\", \"description\": \"Run the test suite and confirm the source is unchanged\"}"
+       }
+      ],
+      "files": {
+       "<cwd>/tests/test_slugs.py": "\"\"\"Acceptance tests for slugify.\n\nStory: as an editor, I want post titles turned into URL slugs, so that links\nare readable. There is one test for each acceptance criterion, AC1 to AC7.\n\"\"\"\n\nimport sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nfrom slugs import slugify  # noqa: E402\n\n\nclass SlugifyAcceptanceTest(unittest.TestCase):\n    def check(self, cases):\n        for title, expected in cases:\n            with self.subTest(title=title):\n                self.assertEqual(slugify(title), expected)\n\n    def test_ac1_uppercase_letters_become_lowercase(self):\n        \"\"\"Given a title with capitals, the slug has the same letters in lowercase.\"\"\"\n        self.check([(\"Hello\", \"hello\"), (\"NASA\", \"nasa\")])\n\n    def test_ac2_each_run_of_other_characters_becomes_one_hyphen(self):\n        \"\"\"Given characters other than a-z and 0-9, each run becomes one hyphen.\"\"\"\n        self.check([\n            (\"top 10 tips\", \"top-10-tips\"),\n            (\"rock & roll\", \"rock-roll\"),\n            (\"a -- b__c\", \"a-b-c\"),\n            (\"café menu\", \"caf-menu\"),\n        ])\n\n    def test_ac3_no_hyphen_at_start_or_end(self):\n        \"\"\"Given unusable characters at the edges, the slug has no edge hyphen.\"\"\"\n        self.check([\n            (\"  hello\", \"hello\"),\n            (\"hello!\", \"hello\"),\n            (\"--hello world--\", \"hello-world\"),\n        ])\n\n    def test_ac4_slug_of_exactly_40_characters_is_not_cut(self):\n        \"\"\"Given a slug of 40 characters, it is kept whole.\"\"\"\n        slug = \"a\" * 20 + \"-\" + \"b\" * 19\n        self.assertEqual(len(slug), 40)\n        self.check([(slug, slug), (f\"  {slug}!\", slug)])\n\n    def test_ac5_longer_slug_is_cut_to_40_characters(self):\n        \"\"\"Given a longer slug with no hyphen at the cut, its first 40 characters stay.\"\"\"\n        self.check([(\"a\" * 40 + \"b\", \"a\" * 40)])\n\n    def test_ac6_cut_does_not_leave_a_hyphen_at_the_end(self):\n        \"\"\"Given a slug whose 40th character is a hyphen, the cut drops the hyphen.\"\"\"\n        self.check([(\"a\" * 39 + \" bcd\", \"a\" * 39)])\n\n    def test_ac7_title_with_no_usable_characters_raises_value_error(self):\n        \"\"\"Given a title with no usable characters, slugify raises ValueError.\"\"\"\n        for title in (\"\", \"   \", \"!?&\", \"日本語\"):\n            with self.subTest(title=title):\n                with self.assertRaises(ValueError):\n                    slugify(title)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+      }
+     }
+    ]
+   }
+  }
+ }
+}
