@@ -498,7 +498,7 @@ def test_init_templates_work_from_installed_package(install, agent):
     assert missing.returncode != 0 and "CLAUDE.md" in missing.stderr
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", GLOBAL_PATHS)
 def test_long_run_installed_renderer_uses_bundled_assets(install, agent):
     installed, cwd, env = install("skills/long-run", agent)
     example = installed / "references/example.json"
