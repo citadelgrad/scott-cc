@@ -3,7 +3,7 @@
 > Beads coordination: [current architecture/status](docs/beads-architecture-status.md). Advanced-runtime release remains **REJECT**; no default-profile promotion. Historical planning sources are provenance, not current guidance.
 > For the review split and the scope of old release receipts, see [PR #8 split](docs/pr8-review-split.md).
 
-Portable agent skills plus a modular Claude Code plugin suite for productive development. The core plugin provides **9 slash commands**, **7 specialized AI agents**, **25 skills**, **5 hooks**, and **2 stored templates that produce 3 project artifacts**. Specialized sub-plugins add beads epic workflows, browser automation, mutation testing, multi-persona code review, and more.
+Portable agent skills plus a modular Claude Code plugin suite for productive development. The core plugin provides **7 slash commands**, **1 specialized AI agent**, **23 skills**, **4 hooks**, and **2 stored templates that produce 3 project artifacts**. Specialized sub-plugins add browser automation, mutation testing, multi-persona code review, and more.
 
 Created and maintained by **Scott Nixon ([@citadelgrad](https://github.com/citadelgrad))**. See [Skill Authorship and Provenance](SKILL-AUTHORSHIP.md) for the per-skill inventory and [review-panel credits](plugins/review-panel/CREDITS.md) for original creators of vendored and adopted work.
 
@@ -41,23 +41,21 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 
 | Type | Count | Names |
 |------|------:|-------|
-| Commands | 9 | `delegate-first`, `gha`, `handoff`, `security-cheatsheet`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
-| Agents | 7 | `api-debugger`, `backend-architect`, `deep-research-agent`, `frontend-architect`, `refactoring-expert`, `requirements-analyst`, `system-architect` |
-| Skills | 25 | `init`, `acceptance-criteria`, `beads`, `delegate-first`, `grill-me`, `long-run`, `adversarial-reviewer`, `tdd`, `karpathy-guidelines`, `property-based-testing`, `verified-implementation`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `skillopt-sleep-learned`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
-| Hooks | 5 | `toon-post-hook` (PostToolUse), `prefer-modern-tools` (PreToolUse), `data-layer-guard` (PreToolUse), `post-compaction` (SessionStart after compact/clear), `review-panel-session-identity` (SessionStart) |
+| Commands | 7 | `delegate-first`, `handoff`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
+| Agents | 1 | `deep-research-agent` |
+| Skills | 23 | `init`, `acceptance-criteria`, `beads`, `delegate-first`, `grill-me`, `long-run`, `adversarial-reviewer`, `tdd`, `property-based-testing`, `verified-implementation`, `context-file-optimizer`, `c4-diagram`, `writing-about-engineering`, `writing-skills-excellence`, `pas-pipeline`, `reck-factory`, `thinking-in-systems`, `emergent-behavior`, `thermo-nuclear`, `google-standard`, `polyglot-idiom`, `concurrency-atomicity`, `subtractive-review` |
+| Hooks | 4 | `prefer-modern-tools` (PreToolUse), `data-layer-guard` (PreToolUse), `post-compaction` (SessionStart after compact/clear), `review-panel-session-identity` (SessionStart) |
 | Templates | 3 | `.pre-commit-config.yaml`, `CLAUDE.md`, `AGENTS.md` |
-| Sub-plugins | 9 | `beads-epic-builder`, `browser-automation`, `research-tools`, `security-suite`, `performance-optimization`, `mutation-testing`, `review-panel`, `variant-explorer`, `triage` |
+| Sub-plugins | 7 | `browser-automation`, `research-tools`, `security-suite`, `mutation-testing`, `review-panel`, `variant-explorer`, `triage` |
 
 ---
 
-## Commands (9)
+## Commands (7)
 
 | Command | Description |
 |---------|-------------|
 | `/scott-cc:delegate-first` | Keep the main conversation clean by forking implementation work to sub-agents. |
-| `/scott-cc:gha` | Debug failing GitHub Actions runs and audit workflow YAML. Fetches logs via `gh` CLI, analyzes errors, suggests fixes. |
 | `/scott-cc:handoff` | Generate a compact session handoff with git state, active work, key files, and concrete next actions. |
-| `/scott-cc:security-cheatsheet` | Look up OWASP security cheatsheets by topic. Comprehensive security reference for common vulnerabilities and mitigations. |
 | `/scott-cc:thermo-nuclear` | Zero-mercy structural-simplification review grounded in Cursor's thermo-nuclear-code-quality-review doctrine. Biases toward ambitious rewrites over preserving imperfect-but-working code. |
 | `/scott-cc:google-standard` | Review against Google's published Standard of Code Review. Favors approving once a change definitely improves code health, even if imperfect, using the Nit:/blocking distinction. |
 | `/scott-cc:polyglot-idiom` | Per-language idiom review for Java, C++, C#, Ruby, or PHP. Excludes Python, TypeScript, Go, Rust, and Swift, which have dedicated simplifier skills. |
@@ -66,33 +64,15 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 
 ---
 
-## Agents (7)
-
-### Engineering
+## Agents (1)
 
 | Agent | Description |
 |-------|-------------|
-| `backend-architect` | Design reliable backend systems with focus on data integrity, security, and fault tolerance. |
-| `frontend-architect` | Create accessible, performant user interfaces with focus on user experience and modern frameworks. |
-| `system-architect` | Design scalable system architecture with focus on maintainability and long-term technical decisions. |
-
-### Analysis
-
-| Agent | Description |
-|-------|-------------|
-| `deep-research-agent` | Specialist for comprehensive research with adaptive strategies and intelligent exploration. |
-| `requirements-analyst` | Transform ambiguous project ideas into concrete specifications through systematic requirements discovery and structured analysis. |
-
-### Debugging & Quality
-
-| Agent | Description |
-|-------|-------------|
-| `api-debugger` | Expert debugger for APIs, Python backends, and JavaScript/TypeScript frontends with integrated browser testing via Playwright MCP. |
-| `refactoring-expert` | Improve code quality and reduce technical debt through systematic refactoring and clean code principles. |
+| `deep-research-agent` | Specialist for comprehensive research with adversarial falsification, counter-evidence search, and traceable synthesis. |
 
 ---
 
-## Skills (25)
+## Skills (23)
 
 ### Project Setup
 
@@ -111,7 +91,6 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 | `grill-me` | Socratically stress-test requirements, architecture, edge cases, failure modes, and trade-offs before execution; emits a required risk matrix. |
 | [`adversarial-reviewer`](skills/adversarial-reviewer/README.md) | Evidence-based falsification review: validate candidate defects against known controls, separate evidence from severity, and fail closed on unsupported or stale claims. |
 | `tdd` | Enforce observed Red → Green → Refactor vertical slices and hand surviving behaviors to the mutation-testing sub-plugin. |
-| `karpathy-guidelines` | Behavioral guidelines to reduce common LLM coding mistakes. Helps avoid overcomplication, make surgical changes, surface assumptions, and define verifiable success criteria. |
 | `property-based-testing` | Use when implementing serialization/parsing, data transformations, algorithms with mathematical properties, API contracts, or state machines where testing all edge cases is impractical. Describe invariants instead of specific input/output pairs. |
 | `verified-implementation` | Require authoritative sources for security-critical, financial, protocol, and production-ready implementation decisions. |
 
@@ -128,7 +107,6 @@ live-model safety approval. See [release status](docs/hardened-skills.md).
 |-------|-------------|
 | `writing-about-engineering` | Use when drafting first-person engineering writing — blog posts, short posts/threads, or postmortems. Produces a conversational-but-rigorous, peer-to-peer voice anchored on the Julia Evans / Simon Willison TIL/blog rhythm. |
 | `writing-skills-excellence` | Framework for creating, updating, or improving agent skills. Covers structure, frontmatter, when-to-use clauses, and quality principles. |
-| `skillopt-sleep-learned` | Locally learned agent preferences and procedures maintained by SkillOpt-Sleep. |
 
 ### Automation & Pipelines
 
@@ -209,49 +187,19 @@ Install from the marketplace:
 
 | Plugin | Status | Description |
 |--------|--------|-------------|
-| `beads-epic-builder` | `stable` | Plan, build, and swarm beads epics — sequential and parallel execution with CE code review. |
-| `browser-automation` | `stable` | Browser testing and validation with E2E test generation and UI validation. |
-| `research-tools` | `stable` | Learning guides, tech stack research, and technical writing assistance. |
-| `security-suite` | `stable` | Security advisory and vulnerability scanning. |
-| `performance-optimization` | `unmaintained` | Performance engineering with bottleneck analysis and profiling. |
-| `mutation-testing` | `stable` | Comprehensive mutation testing with zombie test detection and automated refactoring. |
-| `review-panel` | `stable` | Context-bounded, checkpointed multi-persona adversarial code and design review panel. |
+| `browser-automation` | `stable` | Browser testing and validation with E2E test generation and browser automation. |
+| `research-tools` | `stable` | Technical writing quality and AI writing pattern detection. |
+| `security-suite` | `experimental` | Security advisory and vulnerability scanning. |
+| `mutation-testing` | `experimental` | Comprehensive mutation testing with zombie test detection and automated refactoring. |
+| `review-panel` | `experimental` | Context-bounded, checkpointed multi-persona adversarial code and design review panel. |
 | `variant-explorer` | `stable` | Parallel blind-builder variant exploration with AC/taste/simplicity judging. |
-| `triage` | `stable` | Foundry-resident triage spine: detect → bead → reproduce → fix → gate loop. |
-
----
-
-### beads-epic-builder
-
-Plan, build, and swarm beads epics — sequential and parallel execution with CE code review.
-
-**Agents (2)**
-
-| Agent | Description |
-|-------|-------------|
-| `epic-planner` | Plan complete features from initial concept through implementation-ready beads tasks. Orchestrates research, documentation, and task breakdown with approval gates. |
-| `feature-builder` | Orchestrate complete feature development from epic to deployment. Manages architecture review, implementation, quality gates, and validation using beads for task tracking. |
-
-**Commands (3)**
-
-| Command | Description |
-|---------|-------------|
-| `/epic-planner <feature description>` | Plan a feature from concept to implementation-ready beads tasks. Starts the `epic-planner` agent: research → approval → PRD/SPEC → approval → task decomposition, with human approval gates. |
-| `/build-feature <epic-id>` | Build a complete feature from a beads epic with sequential architecture review, implementation, and validation. Supports `--resume` for interrupted runs. |
-| `/epic-swarm <epic-id>` | Build all tasks in a beads epic using parallel worker agents in isolated git worktrees, with CE code review after. Options: `--max-parallel 3`, `--no-review`, `--dry-run`. |
+| `triage` | `experimental` | Foundry-resident triage spine: detect → bead → reproduce → fix → gate loop. |
 
 ---
 
 ### browser-automation
 
-Browser testing and validation with E2E test generation and UI validation.
-
-**Agents (2)**
-
-| Agent | Description |
-|-------|-------------|
-| `browser-validator` | Validate UI implementations using browser automation with Playwright MCP tools for real-time verification and test generation. |
-| `e2e-runner` | End-to-end testing specialist using browser-use AI automation. Handles authenticated flows with secure credential injection, supports persistent browser profiles for 2FA, and generates Python test scripts. |
+Browser testing and validation with E2E test generation and browser automation.
 
 **Skills (2)**
 
@@ -264,21 +212,13 @@ Browser testing and validation with E2E test generation and UI validation.
 
 ### research-tools
 
-Learning guides, tech stack research, and technical writing assistance.
-
-**Agents (3)**
-
-| Agent | Description |
-|-------|-------------|
-| `learning-guide` | Teach programming concepts and explain code with focus on understanding through progressive learning and practical examples. |
-| `tech-stack-researcher` | Guide technology choices, architecture decisions, and implementation approaches when planning new features or functionality. Invoked proactively during planning discussions before implementation begins. |
-| `technical-writer` | Create clear, comprehensive technical documentation tailored to specific audiences with focus on usability and accessibility. |
+Technical writing quality and AI writing pattern detection.
 
 **Skills (1)**
 
 | Skill | Description |
 |-------|-------------|
-| `humanizer` | Remove AI writing patterns to make generated text sound more natural and human, based on WikiProject AI Cleanup guidelines. |
+| `humanizer` | Remove AI writing patterns across 2025-2026 frontier models (Claude 4.x, GPT-5.x, Gemini 2.5/3.x, second-order overcorrections) and classic Wikipedia AI Cleanup tells. |
 
 ---
 
@@ -298,18 +238,6 @@ Security advisory and vulnerability scanning.
 | Skill | Description |
 |-------|-------------|
 | `plan-security-review` | Runs a lightweight threat-model checkpoint over a plan/PRD/spec document at the end of planning — trust boundaries, new data flows, authn/authz surface, secrets, third-party deps — producing a CLEAR/TRIGGERED/N/A report and go/no-go. Planning-stage counterpart to review-panel's Security seat, which reviews diffs. |
-
----
-
-### performance-optimization
-
-Performance engineering with bottleneck analysis and profiling.
-
-**Agents (1)**
-
-| Agent | Description |
-|-------|-------------|
-| `performance-engineer` | Optimize system performance through measurement-driven analysis and bottleneck elimination. |
 
 ---
 
@@ -337,7 +265,7 @@ Comprehensive mutation testing with zombie test detection and automated refactor
 
 ### review-panel
 
-Multi-persona adversarial code and design review panel, vendoring and adapting patterns from compound-engineering, clairvoyance, superpowers, ponytail, and mattpocock/skills. Version 1.0 makes the orchestrator context-bounded: detailed stage data stays in workspace artifacts, oversized targets fail before CAST, and continuing rounds resume from one-shot checkpoints in fresh Claude Code sessions. See the [v1.0 context-hardening guide](docs/review-panel-context-hardening.md) and [visual engineering brief](docs/reports/review-panel-context-hardening.html).
+Multi-persona adversarial code and design review panel, vendoring and adapting patterns from compound-engineering, clairvoyance, superpowers, ponytail, and mattpocock/skills. Version 1.0 makes the orchestrator context-bounded: detailed stage data stays in workspace artifacts, oversized targets fail before CAST, and continuing rounds resume from one-shot checkpoints in fresh Claude Code sessions. See the [v1.0 context-hardening guide](docs/review-panel-context-hardening.md).
 
 **Commands (1)**
 

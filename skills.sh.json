@@ -25,7 +25,6 @@
       "skills": [
         "tdd",
         "property-based-testing",
-        "karpathy-guidelines",
         "verified-implementation"
       ]
     },
@@ -48,8 +47,7 @@
       "description": "Work faster with modern CLI tools, documentation lookup, and context management.",
       "skills": [
         "delegate-first",
-        "context-file-optimizer",
-        "skillopt-sleep-learned"
+        "context-file-optimizer"
       ]
     },
     {

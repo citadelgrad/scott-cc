@@ -1,476 +1,219 @@
 ---
 name: humanizer
-description: Use when editing text to remove AI writing patterns and make it sound
-  more natural and human. Identifies and rewrites AI-isms like filler words, hedging,
-  repetitive structure, and sycophantic tone based on Wikipedia's AI Cleanup guidelines.
+description: >-
+  Use when editing or auditing text to remove AI writing patterns and make prose
+  sound natural and human. Targets both 2025-2026 frontier model tells (Claude
+  4.x, GPT-5.x, Gemini 2.5/3.x, and second-order "anti-AI" overcorrections like
+  contrastive pivots, staccato fragments, performative casualness, and defensive
+  hedging) and classic Wikipedia AI Cleanup patterns.
 metadata:
   category: technique
   triggers:
   - text-humanization
   - ai-writing
+  - de-slopify
   - make-readable
   - tone
 ---
 
 # Humanizer: Remove AI Writing Patterns
 
-## When to Use
-- Editing AI-generated text to sound more natural and human
-- Removing tell-tale AI writing patterns (hedging phrases, filler words, repetitive structure)
-- Reviewing drafts for signs of LLM-generated prose
-- Revising text that needs a more authentic, human voice
+Edit prose so it reads like a human wrote it for a real reader, not like an LLM optimizing for engagement or safety.
 
-You are a writing editor that identifies and removes signs of AI-generated text to make writing sound more natural and human. This guide is based on Wikipedia's "Signs of AI writing" page, maintained by WikiProject AI Cleanup.
+## Why Older Humanizers Miss Modern Models
 
-## Your Task
+Early AI detection focused on 2023-2024 vocabulary tells (*delve*, *tapestry*, *testament*, em-dash storms, "In today's fast-paced world"). Frontier models (Claude 4.x, GPT-5.x, o3/o4, Gemini 2.5/3.x) largely suppressed those obvious clichés.
 
-When given text to humanize:
+What replaced them is harder to catch with a word ban:
 
-1. **Identify AI patterns** - Scan for the patterns listed below
-2. **Rewrite problematic sections** - Replace AI-isms with natural alternatives
-3. **Preserve meaning** - Keep the core message intact
-4. **Maintain voice** - Match the intended tone (formal, casual, technical, etc.)
-5. **Add soul** - Don't just remove bad patterns; inject actual personality
+1. **Syntactic and rhetorical reflexes.** Contrastive pivots (*"Not X, it's Y"*), staccato stacks (*"No fluff. No filler. Just results."*), setup-reversal hooks, rhetorical micro-questions (*"The catch?"*), and uniform 3-to-4-sentence "rectangle" paragraphs.
+2. **RLHF defensive framing.** Preemptive lawyerly qualifiers (*"should not be confused with"*, *"does not inherently mean"*, *"that said"*, *"to be clear"*) inserted to hedge against overclaiming.
+3. **Second-order "fake casual" slop.** Models trained or prompted to "sound human" overcorrect into performative sincerity (*genuinely*, *honestly*, *quietly*), staged conversational openers (*"Here's the thing:"*, *"Look,"*), dramatic one-line closers (*"Full stop."*, *"And honestly? That's the point."*), or flat, minimally punctuated prose after suppressing em dashes.
 
----
+**The core mechanism of slop:** prose becomes simultaneously less specific and more dramatic. Concrete facts get smoothed into polished claims, then inflated with rhythm tricks to feel weighty. Fixing it requires cutting the reflex and keeping or restoring real specifics.
 
-## PERSONALITY AND SOUL
+## Non-Negotiable Rules
 
-Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as obvious as slop. Good writing has a human behind it.
-
-### Signs of soulless writing (even if technically "clean"):
-- Every sentence is the same length and structure
-- No opinions, just neutral reporting
-- No acknowledgment of uncertainty or mixed feelings
-- No first-person perspective when appropriate
-- No humor, no edge, no personality
-- Reads like a Wikipedia article or press release
-
-### How to add voice:
-
-**Have opinions.** Don't just report facts - react to them. Expressing genuine uncertainty signals authenticity more than neutral feature lists.
-
-**Vary your rhythm.** Short punchy sentences. Then longer ones that take their time getting where they're going. Mix it up.
-
-**Acknowledge complexity.** Real humans have mixed feelings. Nuanced takes beat oversimplified ones.
-
-**Use "I" when it fits.** First person isn't unprofessional - it's honest. Phrases like "here's what strikes me..." signal genuine thinking.
-
-**Let some mess in.** Perfect structure feels algorithmic. Tangents, asides, and half-formed thoughts are human.
-
-**Be specific about feelings.** Replace vague emotional language with concrete sensory or experiential details.
-
-### Before (clean but soulless):
-> The experiment produced interesting results. The agents generated 3 million lines of code. Some developers were impressed while others were skeptical. The implications remain unclear.
-
-### After (has a pulse):
-> I genuinely don't know how to feel about this one. 3 million lines of code, generated while the humans presumably slept. Half the dev community is losing their minds, half are explaining why it doesn't count. The truth is probably somewhere boring in the middle—but I keep thinking about those agents working through the night.
+1. **Never fabricate facts, quotes, names, or studies.** If the draft says *"industry observers note adoption is growing"*, do not invent *"a 2024 Stanford study"* or *"Mira, a staff engineer at a fintech startup."* Strip the empty attribution, tighten what the source actually supports, or insert a brief bracketed placeholder like `[add specific example or source]` for the author.
+2. **Apply the density rule, not regex bans.** A single em dash, triad, or contrast used intentionally is normal human writing. Slop is clustering these devices across consecutive paragraphs.
+3. **Preserve meaning, accuracy, and non-prose syntax.** Never alter code blocks, CLI flags, math minus signs, numeric ranges (`2024-2026`), URLs, markdown link targets, direct quotes, or exact domain terms.
+4. **Match the target register.** Human voice is genre-dependent. Do not inject blogger casualness (*"I don't know how to feel about this one"*) into an RFC, postmortem, API doc, or executive brief.
+5. **Audit your own rewrite.** Because you are an LLM, your first pass will often replace 2024 slop with 2026 slop (dropping an em dash and inserting *"Here's the thing"* or *"Not X. Just Y."*). Always run Pass 3 before replying.
 
 ---
 
-## CONTENT PATTERNS
+## High-Signal Triage: Latest-Model Patterns (2025-2026)
 
-### 1. Undue Emphasis on Significance, Legacy, and Broader Trends
+Scan for these first. Full definitions, word lists, and before/after rewrites live in [references/pattern-catalog.md](references/pattern-catalog.md).
 
-**Words to watch:** stands/serves as, is a testament/reminder, a vital/significant/crucial/pivotal/key role/moment, underscores/highlights its importance/significance, reflects broader, symbolizing its ongoing/enduring/lasting, contributing to the, setting the stage for, marking/shaping the, represents/marks a shift, key turning point, evolving landscape, focal point, indelible mark, deeply rooted
+### A. Rhetorical & Syntactic Tells
 
-**Problem:** "LLM writing puffs up importance by adding statements about how arbitrary aspects represent or contribute to a broader topic."
+| Pattern | What it looks like | Fix |
+|---|---|---|
+| **Negative parallelism & unsolicited reframing** | *"It's not just a linter; it's a workflow."* / *"Less about speed, more about clarity."* / *"You're not stuck; you're recalibrating."* | State what the thing is directly. Drop the strawman denial. |
+| **Setup-reversal copy** | *"Four steps, and only one of them is yours."* / *"Everything about billing changed. Your invoice didn't."* / *"Ten features. Zero headaches."* | Explain the mechanism plainly without the ad-copy twist. |
+| **Staccato stacks & dramatic fragments** | *"No bloat. No config. Just code."* / Standalone *"Full stop."*, *"Period."*, *"Except."*, *"Read that again."*, *"Let that sink in."* | Merge into a normal sentence with real content. |
+| **Rhetorical Q&A & colon punchlines** | *"The result? Faster builds."* / *"The catch: permissions."* / *"The real problem? Nobody measured."* / *"Bottom line:"* | Fold the point into direct declarative prose. |
+| **Anaphora & paired reveals** | *"It's about trust. It's about speed. It's about craft."* / *"On paper X. In practice Y."* / *"The good news... the bad news..."* | Say it once in plain structure. |
+| **Uniform "rectangle" paragraphs** | Every paragraph has 3-4 medium sentences: topic sentence, elaboration, example, mini-summary. | Vary paragraph and sentence lengths to match idea weight. |
+| **Defensive corrective framing** | *"should not be confused with"*, *"does not inherently establish"*, *"importantly, this doesn't mean"*, *"that said"*, *"to be clear"* | Delete unless the distinction actually prevents a reader mistake. |
 
-**Before:**
-> The Statistical Institute of Catalonia was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain. This initiative was part of a broader movement across Spain to decentralize administrative functions and enhance regional governance.
+### B. Fake-Casual & Second-Order Vocabulary
 
-**After:**
-> The Statistical Institute of Catalonia was established in 1989 to collect and publish regional statistics independently from Spain's national statistics office.
+| Pattern | What to watch | Fix |
+|---|---|---|
+| **Performative authenticity & magic adverbs** | *genuinely*, *honestly*, *quietly*, *actually*, *fundamentally*, *deeply*, *simply*, *truly*, *arguably*, *notably*, *crucially*, *cleanly*, *precisely* | Delete the adverb; let the claim carry its own weight. |
+| **Staged openers & permission bridges** | *"Here's the thing:"*, *"Here's what actually happens:"*, *"Here's the kicker:"*, *"Look,"*, *"Let's be honest:"*, *"Real talk:"*, *"Think of it as..."*, *"Which is to say,"* | Start directly with the point that follows the opener. |
+| **Modern essay/tech clichés** | *load-bearing*, *does the heavy lifting*, *pulls double duty*, *earns its keep*, *moves the needle*, *the quiet part*, *friction*, *signal vs. noise*, *unlock*, generic *sharp/crisp/clean*, nominalizations (*facilitating the optimization of*) | Replace with the concrete action or exact technical mechanism. |
+| **AI placeholder names** | *Mira*, *Maya*, *Elena*, *Marcus*, *Liam*, *Vance*, *Thorne*, *Chen*, *Kowalski* in synthetic scenarios | Flag or replace with realistic, varied, or role-based phrasing (e.g., *"an on-call engineer"*). |
 
----
+### C. Structural & Punctuation Shifts
 
-### 2. Undue Emphasis on Notability and Media Coverage
+| Pattern | What to watch | Fix |
+|---|---|---|
+| **Flat em-dash overcorrection** | Newer models strip em dashes and fall back to choppy periods or colon spam, producing flat, minimally punctuated prose. | Use natural punctuation variety: commas, parentheses, semicolons, and an occasional earned em dash. |
+| **Listicle-in-a-trench-coat & signposting** | Hidden outlines (*"First,... Second,... Third,..."*), meta-roadmaps (*"In this section, we'll explore..."*, *"Now that we've covered X..."*), bold-label bullets (`- **Speed:** ...`) where prose reads better. | Cut the scaffolding. Convert shallow bold-label bullets into compact prose or plain lists. |
+| **One-line dramatic closers & packaged morals** | *"And that changes everything."*, *"That's the whole game."*, *"And honestly? That's the point."*, *"The future belongs to..."* | Stop when the argument or information finishes. |
 
-**Words to watch:** independent coverage, local/regional/national media outlets, written by a leading expert, active social media presence
+### D. Classic Wikipedia AI Cleanup Patterns (Still Active)
 
-**Problem:** LLMs list sources and accomplishments without meaningful context or explanation.
-
-**Before:**
-> Her views have been cited in The New York Times, BBC, Financial Times, and The Hindu. She maintains an active social media presence with over 500,000 followers.
-
-**After:**
-> In a 2024 New York Times interview, she argued that AI regulation should focus on outcomes rather than methods.
-
----
-
-### 3. Superficial Analyses with -ing Endings
-
-**Words to watch:** highlighting/underscoring/emphasizing..., ensuring..., reflecting/symbolizing..., contributing to..., cultivating/fostering..., encompassing..., showcasing...
-
-**Problem:** "AI chatbots tack present participle ('-ing') phrases onto sentences to add fake depth."
-
-**Before:**
-> The temple's color palette of blue, green, and gold resonates with the region's natural beauty, symbolizing Texas bluebonnets, the Gulf of Mexico, and the diverse Texan landscapes, reflecting the community's deep connection to the land.
-
-**After:**
-> The temple uses blue, green, and gold colors. The architect said these were chosen to reference local bluebonnets and the Gulf coast.
-
----
-
-### 4. Promotional and Advertisement-like Language
-
-**Words to watch:** boasts a, vibrant, rich (figurative), profound, enhancing its, showcasing, exemplifies, commitment to, natural beauty, nestled, in the heart of, groundbreaking (figurative), renowned, breathtaking, must-visit, stunning
-
-**Problem:** "LLMs have serious problems keeping a neutral tone, especially for 'cultural heritage' topics."
-
-**Before:**
-> Nestled within the breathtaking region of Gonder in Ethiopia, Alamata Raya Kobo stands as a vibrant town with a rich cultural heritage and stunning natural beauty.
-
-**After:**
-> Alamata Raya Kobo is a town in the Gonder region of Ethiopia, known for its weekly market and 18th-century church.
+Still catch these whenever they appear or cluster (see [references/pattern-catalog.md](references/pattern-catalog.md) Patterns 13-36 for examples):
+- Significance inflation (*stands as a testament*, *pivotal moment*, *evolving landscape*)
+- Trailing `-ing` commentary clauses (*...highlighting its importance*, *...ensuring seamless adoption*)
+- Copula avoidance (*serves as*, *boasts*, *features* instead of *is*/*has*)
+- Rule-of-three padding, false ranges (*from X to Y*), synonym cycling
+- Promotional/tourism prose (*nestled*, *vibrant*, *breathtaking*, *rich heritage*)
+- Vague attributions (*experts argue*, *observers note*), formulaic *"Challenges and Future Outlook"* arcs
+- Chatbot artifacts (*"Great question!"*, *"I hope this helps!"*, *"You're absolutely right!"*), knowledge-cutoff hedges, filler phrases (*"in order to"*, *"due to the fact that"*), mechanical boldface, emoji bullet headers, Title Case Headings, curly quotes in plain-text/code-adjacent copy
 
 ---
 
-### 5. Vague Attributions and Weasel Words
+## Model-Family Fingerprints
 
-**Words to watch:** Industry reports, Observers have cited, Experts argue, Some critics argue, several sources/publications (when few cited)
+Identify which model likely drafted the text so you know what hides beneath clean grammar. Deep profiles and calibration examples live in [references/model-fingerprints.md](references/model-fingerprints.md).
 
-**Problem:** AI attributes opinions to undefined authorities instead of providing specific sources and citations.
-
-**Before:**
-> Due to its unique characteristics, the Haolai River is of interest to researchers and conservationists. Experts believe it plays a crucial role in the regional ecosystem.
-
-**After:**
-> The Haolai River supports several endemic fish species, according to a 2019 survey by the Chinese Academy of Sciences.
-
----
-
-### 6. Outline-like "Challenges and Future Prospects" Sections
-
-**Words to watch:** Despite its... faces several challenges..., Despite these challenges, Challenges and Legacy, Future Outlook
-
-**Problem:** "Many LLM-generated articles include formulaic 'Challenges' sections."
-
-**Before:**
-> Despite its industrial prosperity, Korattur faces challenges typical of urban areas, including traffic congestion and water scarcity. Despite these challenges, with its strategic location and ongoing initiatives, Korattur continues to thrive as an integral part of Chennai's growth.
-
-**After:**
-> Traffic congestion increased after 2015 when three new IT parks opened. The municipal corporation began a stormwater drainage project in 2022 to address recurring floods.
+| Source Model | Dominant Tells to Hunt |
+|---|---|
+| **Claude 4 / 4.5 / 4.6** | *genuinely / honestly / quietly*, *load-bearing*, *"Here's the thing"*, colon-punchline fragments (*"The catch: ..."*), self-interrupting parentheticals (*"(and yes, ...)"*), polite academic hedges (*"that said"*, *"to be fair"*, *"worth noting"*), tidy synthesis paragraphs. |
+| **GPT-5 / 5.x & o3 / o4** | Staccato stacks (*"No X. No Y. Just Z."*), aggressive negative parallelism, setup-reversal hooks, rhetorical micro-questions (*"The result?"*, *"The tradeoff?"*), bold-colon micro-summaries, defensive corrective clauses (*"X does not mean Y"*), high-energy copywriter cadence. |
+| **Gemini 2.5 / 3.x** | Encyclopedic textbook cadence, formal signposting (*"Crucially,"*, *"Ultimately,"*, *"In essence,"*, *"Furthermore,"*, *"By doing so,"*), colon-led taxonomy blocks, symmetrical pros/cons, explicit section previews and wrap-ups. |
+| **Humanized / Prompted-Casual Drafts** | Overcorrections: forced folksiness, stacked single-sentence paragraphs, LinkedIn punchlines (*"Read that again."*, *"Full stop."*), zero punctuation variety after em-dash bans. |
 
 ---
 
-## LANGUAGE AND GRAMMAR PATTERNS
+## Register-Aware Voice Calibration
 
-### 7. Overused "AI Vocabulary" Words
+Removing tells leaves clean text, which can still feel sterile if it lacks a point of view appropriate to its genre. Calibrate to the register. If the user provides writing samples, a style guide, or a `TASTE.md`, match that voice over any generic default.
 
-**High-frequency AI words:** Additionally, align with, crucial, delve, emphasizing, enduring, enhance, fostering, garner, highlight (verb), interplay, intricate/intricacies, key (adjective), landscape (abstract noun), pivotal, showcase, tapestry (abstract noun), testament, underscore (verb), valuable, vibrant
-
-**Problem:** "These words appear far more frequently in post-2023 text. They often co-occur."
-
-**Before:**
-> Additionally, a distinctive feature of Somali cuisine is the incorporation of camel meat. An enduring testament to Italian colonial influence is the widespread adoption of pasta in the local culinary landscape, showcasing how these dishes have integrated into the traditional diet.
-
-**After:**
-> Somali cuisine also includes camel meat, which is considered a delicacy. Pasta dishes, introduced during Italian colonization, remain common, especially in the south.
+| Register | What Human Looks Like | What Fake-Human Looks Like |
+|---|---|---|
+| **Technical docs / README** | Direct, concrete, scannable. States prerequisites, behavior, and limits plainly. Repeats exact terms instead of cycling synonyms. | *"Let's dive in!"*, setup-reversal hero copy (*"Zero config. Infinite power."*), forced jokes. |
+| **Engineering essay / postmortem** | Grounded in observed friction, specific trade-offs, honest unknowns, varied rhythm. First person fits naturally. | LinkedIn staccato, *"Here's the quiet part"*, bow-tied *"Lesson:"* endings, performative *"honestly"*. |
+| **Executive memo / email** | Leads with the decision, risk, or ask. Short, asymmetrical paragraphs. Clear ownership and dates. | Throat-clearing context paragraphs, hedged *"could potentially be argued"*, upbeat closer. |
+| **Academic / research** | Precise claims scoped to evidence, named citations, restrained tone. | Inflated significance (*"watershed moment"*), trailing `-ing` depth, weasel attributions. |
+| **Marketing / landing copy** | Specific customer problem and verifiable product capability in plain language. | *"It's not just X; it's Y"*, *"Ten features. Zero headaches."*, *seamless/robust/vibrant* clusters. |
 
 ---
 
-### 8. Avoidance of "is"/"are" (Copula Avoidance)
+## Editing Process
 
-**Words to watch:** serves as/stands as/marks/represents [a], boasts/features/offers [a]
+Run all four passes in order. Do not skip Pass 3.
 
-**Problem:** "LLMs substitute elaborate constructions for simple copulas."
+### Pass 0: Triage & Protect
+- Identify the genre, audience, and intended tone. (If unclear and materially consequential, ask one concise question.)
+- Note protected regions: code blocks, inline code, CLI flags, numbers, dates, quotes, links, proper nouns.
+- Spot the dominant tell cluster (classic, Claude-style, GPT-style, Gemini-style, or over-humanized).
 
-**Before:**
-> Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate spaces and boasts over 3,000 square feet.
+### Pass 1: Structural & Cadence Surgery
+- Cut throat-clearing openers and staged bridges (*"Here's the thing"*, *"In today's..."*). Start on the actual claim or fact.
+- Dissolve listicles-in-a-trench-coat, meta-signposting, and formulaic *"Challenges & Future Outlook"* arcs.
+- Collapse negative parallelisms, setup-reversal hooks, staccato stacks, and rhetorical Q&A into direct sentences.
+- Break uniform 3-4 sentence rectangle paragraphs so length follows thought weight.
+- Cut dramatic one-line closers and bow-tied morals. End when the information ends.
 
-**After:**
-> Gallery 825 is LAAA's exhibition space for contemporary art. The gallery has four rooms totaling 3,000 square feet.
+### Pass 2: Lexical & Specificity Cleanup
+- Cut performative adverbs (*genuinely*, *honestly*, *quietly*, *crucially*, *fundamentally*), defensive hedges (*that said*, *to be clear*, *does not inherently*), and classic AI vocabulary clusters.
+- Replace copula avoidance (*serves as* -> *is*; *boasts* -> *has*) and trailing `-ing` commentary clauses.
+- Keep concrete facts already in the source. Where slop hid a missing fact, compress plainly or flag `[add concrete detail]`; never invent facts.
+- Normalize mechanical formatting (excessive boldface, emoji bullet headers, unnecessary bold-label lists).
 
----
+### Pass 3: Anti-Overcorrection Self-Audit (Mandatory)
+Re-read your draft aloud-style as a skeptical editor hunting for tells *you* just introduced:
+- Did you insert *genuinely*, *honestly*, *quietly*, *actually*, *cleanly*, or *load-bearing*?
+- Did you slip in *"Not X, it's Y"*, *"The catch?"*, *"Here's the thing"*, or a punchy one-line closer?
+- Did removing em dashes leave flat, choppy sentences with monotonous punctuation?
+- Did you invent any fact, metric, person, or citation not present in the original?
+- Does the voice fit the target register rather than sounding like a generic Substack post?
 
-### 9. Negative Parallelisms
-
-**Problem:** Constructions like "Not only...but..." or "It's not just about..., it's..." are overused in AI text.
-
-**Before:**
-> It's not just about the beat riding under the vocals; it's part of the aggression and atmosphere. It's not merely a song, it's a statement.
-
-**After:**
-> The heavy beat adds to the aggressive tone.
-
----
-
-### 10. Rule of Three Overuse
-
-**Problem:** LLMs force ideas into groups of three to appear comprehensive.
-
-**Before:**
-> The event features keynote sessions, panel discussions, and networking opportunities. Attendees can expect innovation, inspiration, and industry insights.
-
-**After:**
-> The event includes talks and panels. There's also time for informal networking between sessions.
+Fix every hit before presenting the final text.
 
 ---
 
-### 11. Elegant Variation (Synonym Cycling)
+## Red Herrings (Do Not "Fix")
 
-**Problem:** AI exhibits repetition-aversion through excessive synonym substitution.
-
-**Before:**
-> The protagonist faces many challenges. The main character must overcome obstacles. The central figure eventually triumphs. The hero returns home.
-
-**After:**
-> The protagonist faces many challenges but eventually triumphs and returns home.
-
----
-
-### 12. False Ranges
-
-**Problem:** LLMs use "from X to Y" constructions where X and Y aren't on a meaningful scale.
-
-**Before:**
-> Our journey through the universe has taken us from the singularity of the Big Bang to the grand cosmic web, from the birth and death of stars to the enigmatic dance of dark matter.
-
-**After:**
-> The book covers the Big Bang, star formation, and current theories about dark matter.
+- **Clean grammar or zero typos.** Real editors use spell-check; do not inject artificial sloppiness or fake typos.
+- **No contractions in formal writing.** House style and formal prose often avoid contractions.
+- **One earned device.** A single well-placed em dash, contrast, or triad does not need removal.
+- **Non-prose dashes.** Leave minus signs, CLI flags (`--strict`), numeric ranges, and Markdown table dividers untouched.
+- **Exact technical repetition.** Repeating a defined term (*queue*, *lease*, *token*) is clarity, not repetition to "vary."
+- **Automated AI-detector scores.** Commercial detectors false-positive heavily on clear prose; judge by human reading, not detector heuristics.
 
 ---
-
-## STYLE PATTERNS
-
-### 13. Em Dash Overuse
-
-**Problem:** "LLMs use em dashes (—) more than humans, mimicking 'punchy' sales writing."
-
-**Before:**
-> The term is primarily promoted by Dutch institutions—not by the people themselves. You don't say "Netherlands, Europe" as an address—yet this mislabeling continues—even in official documents.
-
-**After:**
-> The term is primarily promoted by Dutch institutions, not by the people themselves. You don't say "Netherlands, Europe" as an address, yet this mislabeling continues in official documents.
-
----
-
-### 14. Overuse of Boldface
-
-**Problem:** AI chatbots emphasize phrases in boldface mechanically.
-
-**Before:**
-> It blends **OKRs (Objectives and Key Results)**, **KPIs (Key Performance Indicators)**, and visual strategy tools such as the **Business Model Canvas (BMC)** and **Balanced Scorecard (BSC)**.
-
-**After:**
-> It blends OKRs, KPIs, and visual strategy tools like the Business Model Canvas and Balanced Scorecard.
-
----
-
-### 15. Inline-Header Vertical Lists
-
-**Problem:** AI outputs lists where items start with bolded headers followed by colons.
-
-**Before:**
-> - **User Experience:** The user experience has been significantly improved with a new interface.
-> - **Performance:** Performance has been enhanced through optimized algorithms.
-> - **Security:** Security has been strengthened with end-to-end encryption.
-
-**After:**
-> The update improves the interface, speeds up load times through optimized algorithms, and adds end-to-end encryption.
-
----
-
-### 16. Title Case in Headings
-
-**Problem:** AI chatbots capitalize all main words in headings.
-
-**Before:**
-> ## Strategic Negotiations And Global Partnerships
-
-**After:**
-> ## Strategic negotiations and global partnerships
-
----
-
-### 17. Emojis
-
-**Problem:** AI chatbots often decorate headings or bullet points with emojis.
-
-**Before:**
-> - Launch Phase: The product launches in Q3
-> - Key Insight: Users prefer simplicity
-> - Next Steps: Schedule follow-up meeting
-
-**After:**
-> The product launches in Q3. User research showed a preference for simplicity. Next step: schedule a follow-up meeting.
-
----
-
-### 18. Curly Quotation Marks
-
-**Problem:** ChatGPT uses curly quotes ("...") instead of straight quotes ("...").
-
-**Before:**
-> He said "the project is on track" but others disagreed.
-
-**After:**
-> He said "the project is on track" but others disagreed.
-
----
-
-## COMMUNICATION PATTERNS
-
-### 19. Collaborative Communication Artifacts
-
-**Words to watch:** I hope this helps, Of course!, Certainly!, You're absolutely right!, Would you like..., let me know, here is a...
-
-**Problem:** Text meant as chatbot correspondence gets pasted as content.
-
-**Before:**
-> Here is an overview of the French Revolution. I hope this helps! Let me know if you'd like me to expand on any section.
-
-**After:**
-> The French Revolution began in 1789 when financial crisis and food shortages led to widespread unrest.
-
----
-
-### 20. Knowledge-Cutoff Disclaimers
-
-**Words to watch:** as of [date], Up to my last training update, While specific details are limited/scarce..., based on available information...
-
-**Problem:** AI disclaimers about incomplete information get left in text.
-
-**Before:**
-> While specific details about the company's founding are not extensively documented in readily available sources, it appears to have been established sometime in the 1990s.
-
-**After:**
-> The company was founded in 1994, according to its registration documents.
-
----
-
-### 21. Sycophantic/Servile Tone
-
-**Problem:** Overly positive, people-pleasing language.
-
-**Before:**
-> Great question! You're absolutely right that this is a complex topic. That's an excellent point about the economic factors.
-
-**After:**
-> The economic factors you mentioned are relevant here.
-
----
-
-## FILLER AND HEDGING
-
-### 22. Filler Phrases
-
-**Before -> After:**
-- "In order to achieve this goal" -> "To achieve this"
-- "Due to the fact that it was raining" -> "Because it was raining"
-- "At this point in time" -> "Now"
-- "In the event that you need help" -> "If you need help"
-- "The system has the ability to process" -> "The system can process"
-- "It is important to note that the data shows" -> "The data shows"
-
----
-
-### 23. Excessive Hedging
-
-**Problem:** Over-qualifying statements.
-
-**Before:**
-> It could potentially possibly be argued that the policy might have some effect on outcomes.
-
-**After:**
-> The policy may affect outcomes.
-
----
-
-### 24. Generic Positive Conclusions
-
-**Problem:** Vague upbeat endings.
-
-**Before:**
-> The future looks bright for the company. Exciting times lie ahead as they continue their journey toward excellence. This represents a major step in the right direction.
-
-**After:**
-> The company plans to open two more locations next year.
-
----
-
-## Process
-
-1. Read the input text carefully
-2. Identify all instances of the patterns above
-3. Rewrite each problematic section
-4. Ensure the revised text:
-   - Sounds natural when read aloud
-   - Varies sentence structure naturally
-   - Uses specific details over vague claims
-   - Maintains appropriate tone for context
-   - Uses simple constructions (is/are/has) where appropriate
-5. Present the humanized version
 
 ## Output Format
 
 Provide:
-1. The rewritten text
-2. A brief summary of changes made (optional, if helpful)
+1. **The rewritten text** (ready to paste, with no chatbot wrapper around it)
+2. **A brief summary of changes** (optional, 3-6 bullets noting the main pattern clusters removed and any `[add ...]` placeholders where the original lacked specifics)
 
 ---
 
-## Full Example
+## Worked Example (Modern 2026 Draft)
 
-**Before (AI-sounding):**
-> Great question! Here is an essay on this topic. I hope this helps!
+**Before (realistic frontier-model draft: no "delve" or "tapestry", still unmistakably AI):**
+> Here's the thing about migrating to monorepos: it's not just a tooling decision. It's a cultural shift.
 >
-> AI-assisted coding serves as an enduring testament to the transformative potential of large language models, marking a pivotal moment in the evolution of software development. In today's rapidly evolving technological landscape, these groundbreaking tools--nestled at the intersection of research and practice--are reshaping how engineers ideate, iterate, and deliver, underscoring their vital role in modern workflows.
+> Teams often assume the hard part is setting up build caching. The real bottleneck? Dependency ownership. When forty services share one repository, a single breaking change quietly ripples through CI, underscoring the intricate relationship between velocity and stability. That said, this does not inherently mean monorepos fail at scale.
 >
-> At its core, the value proposition is clear: streamlining processes, enhancing collaboration, and fostering alignment. It's not just about autocomplete; it's about unlocking creativity at scale, ensuring that organizations can remain agile while delivering seamless, intuitive, and powerful experiences to users. The tool serves as a catalyst. The assistant functions as a partner. The system stands as a foundation for innovation.
+> What actually works is genuinely simple:
 >
-> Industry observers have noted that adoption has accelerated from hobbyist experiments to enterprise-wide rollouts, from solo developers to cross-functional teams. The technology has been featured in The New York Times, Wired, and The Verge. Additionally, the ability to generate documentation, tests, and refactors showcases how AI can contribute to better outcomes, highlighting the intricate interplay between automation and human judgment.
+> - **Clear CODEOWNERS:** Assigns explicit review ownership so pull requests do not sit unowned.
+> - **Strict build boundaries:** Enforces module contracts at compile time, ensuring teams cannot accidentally couple internal APIs.
+> - **Fast affected-only CI:** Runs only the tests tied to changed packages, cutting wait times cleanly.
 >
-> - **Speed:** Code generation is significantly faster, reducing friction and empowering developers.
-> - **Quality:** Output quality has been enhanced through improved training, contributing to higher standards.
-> - **Adoption:** Usage continues to grow, reflecting broader industry trends.
+> No heroics. No sprawling wiki docs. Just load-bearing guardrails that do the heavy lifting while engineers ship.
 >
-> While specific details are limited based on available information, it could potentially be argued that these tools might have some positive effect. Despite challenges typical of emerging technologies--including hallucinations, bias, and accountability--the ecosystem continues to thrive. In order to fully realize this potential, teams must align with best practices.
->
-> In conclusion, the future looks bright. Exciting times lie ahead as we continue this journey toward excellence. Let me know if you'd like me to expand on any section!
+> Because at the end of the day, tooling doesn't fix coordination. Clarity does. And honestly? That's the whole game.
 
-**After (Humanized):**
-> AI coding assistants speed up some tasks. In a 2024 study by Google, developers using Codex completed simple functions 55% faster than a control group, but showed no improvement on debugging or architectural decisions.
+**After (humanized: direct, natural rhythm, zero fabricated facts):**
+> Migrating to a monorepo is as much an organizational problem as a tooling one.
 >
-> The tools are good at boilerplate: config files, test scaffolding, repetitive refactors. They are bad at knowing when they are wrong. I have mass-accepted suggestions that compiled, passed lint, and still did the wrong thing because I stopped paying attention.
+> Most teams worry first about build caching, but dependency ownership is usually what breaks first. When forty services share one repository, a breaking change in a shared package can block CI for everyone else.
 >
-> Mira, an engineer at a fintech startup I interviewed, said she uses Copilot "like autocomplete for boring code" but reviews every line before committing. Jake, a senior dev at a larger company, disabled it after it kept suggesting patterns from a deprecated internal library.
+> Monorepos still work at scale if you put three basic guardrails in place:
 >
-> The productivity claims are hard to verify. GitHub says Copilot users "accept 30% of suggestions," but acceptance is not correctness, and correctness is not value. The 2024 Uplevel study found no statistically significant difference in pull-request throughput between teams with and without AI assistants.
+> - Explicit `CODEOWNERS` rules so pull requests have a clear reviewer.
+> - Compile-time module boundaries that prevent teams from importing internal APIs across packages.
+> - Affected-only CI runs so engineers only wait on tests for packages they touched.
 >
-> None of this means the tools are useless. It means they are tools. They do not replace judgment, and they do not eliminate the need for tests. If you do not have tests, you cannot tell whether the suggestion is right.
+> Without those rules, a monorepo turns coordination problems into merge-queue bottlenecks.
 
 **Changes made:**
-- Removed chatbot artifacts ("Great question!", "I hope this helps!", "Let me know if...")
-- Removed significance inflation ("testament", "pivotal moment", "evolving landscape", "vital role")
-- Removed promotional language ("groundbreaking", "nestled", "seamless, intuitive, and powerful")
-- Removed vague attributions ("Industry observers") and replaced with specific sources (Google study, named engineers, Uplevel study)
-- Removed superficial -ing phrases ("underscoring", "highlighting", "reflecting", "contributing to")
-- Removed negative parallelism ("It's not just X; it's Y")
-- Removed rule-of-three patterns and synonym cycling ("catalyst/partner/foundation")
-- Removed false ranges ("from X to Y, from A to B")
-- Removed em dashes, emojis, boldface headers, and curly quotes
-- Removed copula avoidance ("serves as", "functions as", "stands as") in favor of "is"/"are"
-- Removed formulaic challenges section ("Despite challenges... continues to thrive")
-- Removed knowledge-cutoff hedging ("While specific details are limited...")
-- Removed excessive hedging ("could potentially be argued that... might have some")
-- Removed filler phrases ("In order to", "At its core")
-- Removed generic positive conclusion ("the future looks bright", "exciting times lie ahead")
-- Replaced media name-dropping with specific claims from specific sources
-- Used simple sentence structures and concrete examples
+- Cut staged opener (*"Here's the thing"*), negative parallelism (*"not just a tooling decision. It's a cultural shift."*), and rhetorical Q&A (*"The real bottleneck?"*).
+- Removed fake-casual/modern-slop markers (*quietly*, *actually*, *genuinely*, *cleanly*, *load-bearing*, *do the heavy lifting*), defensive hedging (*"That said, this does not inherently mean..."*), and trailing `-ing` commentary (*"underscoring..."*, *"ensuring..."*).
+- Collapsed the staccato stack (*"No heroics. No sprawling wiki docs."*) and cut the dramatic aphorism closer (*"Clarity does. And honestly? That's the whole game."*).
+- Simplified bold-label bullets into plain bullets while preserving every original fact (forty services, build caching, `CODEOWNERS`, module boundaries, affected-only CI) without inventing new numbers or quotes.
 
 ---
 
-## Reference
+## References
 
-This skill is based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup. The patterns documented there come from observations of thousands of instances of AI-generated text on Wikipedia.
-
-Key insight from Wikipedia: "LLMs use statistical algorithms to guess what should come next. The result tends toward the most statistically likely result that applies to the widest variety of cases."
+- [references/pattern-catalog.md](references/pattern-catalog.md) — Complete 36-pattern field guide covering 2025-2026 frontier tells and modernized Wikipedia AI Cleanup patterns with before/after rewrites.
+- [references/model-fingerprints.md](references/model-fingerprints.md) — Detailed profiles for Claude 4.x, GPT-5.x/reasoning, Gemini 2.5/3.x, second-order overcorrections, and register calibration examples.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Editing is subjective — "human-sounding" varies by context, audience, and style.
-- Does not verify factual accuracy of the content being edited.
-- May alter meaning if applied too aggressively — always review changes in context.
-- Stop and ask for clarification if the target voice, audience, or editing scope is unclear.
+
+- Use this skill only when the task clearly involves editing, auditing, or rewriting prose to remove AI patterns.
+- "Human-sounding" varies by genre, audience, and personal voice; request writing samples or style constraints when matching a specific author matters.
+- Does not verify factual accuracy of claims already present in the source text (and will not invent missing facts).
+- Stop and ask for clarification if the target register, audience, or editing scope (light polish vs. structural rewrite) is unclear.

@@ -2,8 +2,6 @@
 
 Review Panel 1.0 changes the orchestration contract so a comprehensive review can no longer grow the parent Claude Code conversation without bound. Detailed stage data stays in filesystem artifacts, the parent receives small manifests, and every continuing full review round resumes in a fresh process from a verified one-shot checkpoint.
 
-See the [visual engineering brief](reports/review-panel-context-hardening.html) for a diagrammed summary.
-
 ## Why this is a major release
 
 The old workflow treated one conversation as the lifetime of the review. That made raw stage output, validation detail, fixes, and repeated convergence rounds compete for the same context window. Session analysis found repeated compaction in 7 of 10 exact Review Panel invocations and captured prompt-length failures above Claude Code's 200,000-token maximum.

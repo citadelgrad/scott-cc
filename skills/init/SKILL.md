@@ -130,7 +130,7 @@ Available skills for common workflows:
 ```
 
 Only list skills that are relevant to the project type detected in Step 1:
-- Python or unknown project: list all four
+- Python or unknown project: list all three
 - Node/TS project: omit `pas-pipeline` and `reck-factory` unless `pas.toml` or `foundry.yaml` is present
 
 ## Limitations

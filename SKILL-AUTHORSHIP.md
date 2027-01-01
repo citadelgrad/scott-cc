@@ -17,13 +17,11 @@ Git history was used to verify repository authorship, but commit authorship alon
 - `skills/google-standard/SKILL.md`
 - `skills/grill-me/SKILL.md`
 - `skills/init/SKILL.md`
-- `skills/karpathy-guidelines/SKILL.md`
 - `skills/long-run/SKILL.md`
 - `skills/pas-pipeline/SKILL.md`
 - `skills/polyglot-idiom/SKILL.md`
 - `skills/property-based-testing/SKILL.md`
 - `skills/reck-factory/SKILL.md`
-- `skills/skillopt-sleep-learned/SKILL.md`
 - `skills/subtractive-review/SKILL.md`
 - `skills/tdd/SKILL.md`
 - `skills/thermo-nuclear/SKILL.md`
@@ -89,4 +87,4 @@ Scott maintains these copies but is not presented as their original author. Exac
 
 ## Scope
 
-This inventory covers the 68 installable `SKILL.md` files under `skills/` and `plugins/*/skills/`. It excludes research notes such as `docs/research/LOGGING/LOGGING_SKILL.md` and tool-managed compatibility copies such as `.agents/skills/beads/SKILL.md`; those are not distributed as scott-cc-authored skills.
+This inventory covers the 66 installable `SKILL.md` files under `skills/` and `plugins/*/skills/`. It excludes research notes such as `docs/research/LOGGING/LOGGING_SKILL.md` and tool-managed compatibility copies such as `.agents/skills/beads/SKILL.md`; those are not distributed as scott-cc-authored skills.

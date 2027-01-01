@@ -48,9 +48,7 @@ agents/CLAUDE.md
 # pipeline run; promote anything worth keeping to a permanent file instead
 .pas/
 
-# SkillOpt-Sleep per-run staging (reports, diagnostics, proposed diffs,
-# backups) — the accepted output lives in CLAUDE.md and
-# skills/skillopt-sleep-learned/SKILL.md instead
+# SkillOpt-Sleep per-run staging (reports, diagnostics, proposed diffs, backups)
 .skillopt-sleep/
 
 # foundry run evidence (result.json, logs per run) — reproducible from
@@ -79,3 +77,7 @@ pytest-of-*/
 # Skill eval output (evals/tools/run.py writes to a temp directory; this is a
 # backstop for direct `claude plugin eval` runs)
 evals/results/
+
+# Lavish visual artifacts and review-panel scratch workspace
+.lavish/
+.review-panel/

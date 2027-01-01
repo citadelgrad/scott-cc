@@ -177,7 +177,6 @@ Report in this order. Keep it short. Zero findings is a valid result; do not inv
 ## Relation to other reviews
 
 - **ponytail-review / language simplifiers**: find over-engineering already in the code. This review targets the *choice of fix*: was removal ever considered as the answer to the problem?
-- **karpathy-guidelines**: keeps a change small. This review asks whether the right change has a negative size.
 - **adversarial-reviewer**: asks how a change breaks. Run it on any subtraction you recommend that touches safeguards.
 
 This skill is a read-only review. It recommends removals; it does not delete code. When the user wants the change made, implement it as a separate step with tests that prove the goal still holds.

@@ -12,8 +12,8 @@
     {
       "name": "scott-cc",
       "source": "./",
-      "description": "Core development tools with 9 commands, 7 AI agents, 25 skills, 5 hooks, and 2 stored templates producing 3 project artifacts",
-      "version": "5.14.0",
+      "description": "Core development tools with 7 commands, 1 AI agent, 23 skills, 4 hooks, and 2 stored templates producing 3 project artifacts",
+      "version": "6.0.0",
       "author": {
         "name": "Scott Nixon"
       },
@@ -29,12 +29,12 @@
         "name": "Scott Nixon"
       },
       "tags": ["security", "vulnerabilities", "owasp", "pentesting"],
-      "status": "stable"
+      "status": "experimental"
     },
     {
       "name": "browser-automation",
       "source": "./plugins/browser-automation",
-      "description": "Browser testing & validation with E2E test generation and UI validation (2 agents, 2 skills)",
+      "description": "Browser testing & validation with E2E test generation and browser automation (2 skills)",
       "version": "1.0.1",
       "author": {
         "name": "Scott Nixon"
@@ -45,24 +45,13 @@
     {
       "name": "research-tools",
       "source": "./plugins/research-tools",
-      "description": "Learning guides, tech stack research, and technical writing (3 agents, 1 skill)",
+      "description": "Technical writing quality and AI writing pattern detection (1 skill)",
       "version": "1.0.0",
       "author": {
         "name": "Scott Nixon"
       },
       "tags": ["research", "learning", "documentation", "writing"],
       "status": "stable"
-    },
-    {
-      "name": "performance-optimization",
-      "source": "./plugins/performance-optimization",
-      "description": "Performance engineering with bottleneck analysis and profiling (1 agent)",
-      "version": "1.0.0",
-      "author": {
-        "name": "Scott Nixon"
-      },
-      "tags": ["performance", "optimization", "profiling", "speed"],
-      "status": "unmaintained"
     },
     {
       "name": "mutation-testing",
@@ -73,18 +62,7 @@
         "name": "Scott Nixon"
       },
       "tags": ["testing", "mutation-testing", "test-quality", "tdd", "quality-assurance"],
-      "status": "stable"
-    },
-    {
-      "name": "beads-epic-builder",
-      "source": "./plugins/beads-epic-builder",
-      "description": "Plan, build, and swarm beads epics - sequential and parallel epic execution with CE code review (2 agents, 3 commands)",
-      "version": "1.1.0",
-      "author": {
-        "name": "Scott Nixon"
-      },
-      "tags": ["beads", "epic", "swarm", "parallel", "worktree", "orchestration"],
-      "status": "stable"
+      "status": "experimental"
     },
     {
       "name": "review-panel",
@@ -95,7 +73,7 @@
         "name": "Scott Nixon"
       },
       "tags": ["code-review", "quality", "agents", "skills"],
-      "status": "stable"
+      "status": "experimental"
     },
     {
       "name": "variant-explorer",
@@ -122,7 +100,7 @@
         "name": "Scott Nixon"
       },
       "tags": ["triage", "foundry", "automation", "detectors", "beads"],
-      "status": "stable"
+      "status": "experimental"
     }
   ]
 }

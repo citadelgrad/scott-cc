@@ -148,18 +148,17 @@ Example post:
 ```
 Just published my Claude Code setup as a plugin!
 
-9 commands + 7 agents + 25 skills + beads epic builder for productive web development
+7 commands + 1 agent + 23 skills for productive web development
 
 Install with:
 /plugin marketplace add citadelgrad/scott-cc
 /plugin install scott-cc@scott-cc
 
 Features:
-- Security cheatsheets (/security-cheatsheet)
-- GitHub Actions debugging (/gha)
 - Delegate-first subagent workflow (/delegate-first)
 - Compact session handoffs (/handoff)
-- Architecture and research agents
+- Multi-lens code review skills and review-panel sub-plugin
+- Deep research agent with adversarial falsification
 
 Perfect for Next.js, React, TypeScript, and Python projects!
 
