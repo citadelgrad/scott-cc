@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill evals</title>
+<style>
+:root{--bg:#f7f8f8;--card:#fff;--ink:#1c2426;--soft:#5a686c;--line:#d9dfe0;--accent:#0b6b74;--tint:#e3f0f1;--ok:#1d6f42;--bad:#b3261e;--warn:#8a5a00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14191a;--card:#1c2325;--ink:#e6ebec;--soft:#9fadb1;--line:#333e41;--accent:#6cc5cf;--tint:#1f3a3e;--ok:#7cc99a;--bad:#ff9a90;--warn:#e5b85c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14191a;--card:#1c2325;--ink:#e6ebec;--soft:#9fadb1;--line:#333e41;--accent:#6cc5cf;--tint:#1f3a3e;--ok:#7cc99a;--bad:#ff9a90;--warn:#e5b85c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:28px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:32px 0 10px}h3{font-size:16px;margin:22px 0 8px}
+p{margin:8px 0;max-width:72ch}.soft{color:var(--soft)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 20px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav button{border:0;background:none;border-radius:0;padding:10px 14px;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{border-color:var(--accent);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{font-size:14px;color:var(--soft);display:grid;gap:4px}label select,label input{font-size:16px;color:var(--ink);max-width:100%}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child>td{border-bottom:0}th{font-size:14px;color:var(--soft);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-align:left;white-space:nowrap}
+tr.on>td{background:var(--tint)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+pre,code{font:14px/1.5 ui-monospace,Menlo,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;max-height:560px;overflow:auto}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panes>*{min-width:0}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.pane select{width:100%}.pane pre{margin-top:10px}
+details{margin:8px 0}td>details{margin:0}summary{cursor:pointer}
+.bar{height:10px;background:var(--accent);border-radius:2px;min-width:2px}
+.spark{display:block}.spark rect{fill:var(--accent)}
+.method{max-width:80ch}.method table{background:var(--card)}.method pre{max-height:none}.method li{margin:5px 0}
+footer{max-width:1180px;margin:40px auto;padding:0 20px;font-size:14px;color:var(--soft)}
+@media(max-width:760px){.panes{grid-template-columns:1fr}label,label select{width:100%}}
+@media print{nav,.controls button{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Skill evals</h1><p class="soft" id="lead"></p>
+<nav role="tablist">
+<button role="tab" data-tab="results">Results</button><button role="tab" data-tab="usage">Skill use</button><button role="tab" data-tab="method">Method</button>
+</nav></header>
+<main>
+<section id="results"></section><section id="usage" hidden></section><section id="method" hidden></section>
+</main>
+<footer id="foot"></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const score=v=>v==null?'–':v.toFixed(2);
+const runs=D.runs, byId=Object.fromEntries(runs.map(r=>[r.id,r]));
+const size=r=>Object.keys(r.cases).length;
+const state={tab:'results',run:'',cmp:'',case:''};
+
+function defaults(){
+  const top=Math.max(...runs.map(size));
+  return runs.filter(r=>size(r)===top).at(-1)?.id??'';
+}
+// The newest earlier run of the current skill that has the most cases in common.
+function partner(id){
+  const r=byId[id]; if(!r) return '';
+  let best='',most=0;
+  for(const o of runs){
+    if(o.id===id||o.patch||o.started_at>r.started_at) continue;
+    const shared=Object.keys(r.cases).filter(c=>o.cases[c]);
+    const n=shared.length*100+(o.runs===r.runs?1:0);
+    if(shared.length&&n>=most){most=n;best=o.id}
+  }
+  return best;
+}
+const fixed=[['model','Model'],['judge','Judge model'],['settings','Settings']];
+const loose=[['cli','Claude Code version'],['runs','Runs for each case'],['platform','Computer type']];
+function fairness(a,b,name){
+  const no=fixed.filter(([k])=>a[k]!==b[k]).map(x=>x[1]);
+  const x=a.cases[name],y=b.cases[name];
+  if(!y) return {level:'none',text:'No data'};
+  if(x.case_sha!==y.case_sha) no.push('Case files');
+  if(no.length) return {level:'no',text:'Not fair: '+no.join(', ')};
+  const soft=loose.filter(([k])=>a[k]!==b[k]).map(x=>x[1]);
+  return soft.length?{level:'soft',text:'Caution: '+soft.join(', ')}:{level:'yes',text:'Fair'};
+}
+const cls={yes:'ok',soft:'warn',no:'bad',none:'soft'};
+function tally(c,arm,g){
+  const v=(c?.arms[arm]??[]).map(r=>r.graders[g]).filter(Boolean);
+  return v.length?{pass:v.filter(x=>x.passed).length,n:v.length}:null;
+}
+function mark(t){
+  if(!t) return '<span class="soft">–</span>';
+  return `<span class="${t.pass===t.n?'ok':'bad'}">${t.pass===t.n?'✓':'✗'} ${t.pass}/${t.n}</span>`;
+}
+// Fisher's exact test, two sides.
+function chance(a,b){
+  if(!a||!b) return null;
+  const lf=n=>{let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s};
+  const k=a.pass+b.pass,N=a.n+b.n;
+  const p=x=>Math.exp(lf(a.n)-lf(x)-lf(a.n-x)+lf(b.n)-lf(k-x)-lf(b.n-k+x)-lf(N)+lf(k)+lf(N-k));
+  const seen=p(a.pass);let s=0;
+  for(let x=Math.max(0,k-b.n);x<=Math.min(k,a.n);x++) if(p(x)<=seen*(1+1e-9)) s+=p(x);
+  return Math.min(1,s);
+}
+const pct=p=>p==null?'–':p>=.995?'100%':(p*100).toFixed(p<.01?1:0)+'%';
+function failed(c){
+  return Object.keys(c.weights).map(g=>[g,tally(c,'with',g)]).filter(([,t])=>t&&t.pass<t.n).map(([g,t])=>`${g} (${t.n-t.pass} of ${t.n} runs)`);
+}
+function graderInfo(c,g){
+  const raw=c.files[`graders/${g}.md`]??'';const m=raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  return {type:m?.[1].match(/^type:\s*(\S+)/m)?.[1]??'llm',text:(m?.[2].trim()||m?.[1]||raw)};
+}
+const title=r=>`${r.id} · ${size(r)} case${size(r)===1?'':'s'}, ${r.runs} runs${r.patch?' · patched':''}`;
+const options=(sel,list)=>list.map(r=>`<option value="${esc(r.id)}"${r.id===sel?' selected':''}>${esc(title(r))}</option>`).join('');
+
+function drawResults(){
+  const el=$('#results');
+  if(!runs.length){el.innerHTML='<p>No saved runs. Use <code>make skill-evals</code>.</p>';return}
+  const a=byId[state.run],b=byId[state.cmp],names=Object.keys(a.cases).sort();
+  if(!a.cases[state.case]) state.case=names.find(n=>failed(a.cases[n]).length)??names[0];
+  const newest=[...runs].reverse();
+  const about=r=>`<p>${esc(r.note||'')}${r.patch?` Patch: <code>${esc(r.patch.name)}</code>.`:''}</p>${r.patch?`<details><summary>Show the patch</summary><pre>${esc(r.patch.text)}</pre></details>`:''}`;
+  let h=`<div class="controls"><label>Run<select id="run">${options(a.id,newest)}</select></label>
+  <label>Compare with<select id="cmp"><option value="">No comparison</option>${options(b?.id,newest.filter(r=>r!==a))}</select></label></div>`;
+  h+=about(a);
+  if(b){
+    const shared=names.filter(n=>b.cases[n]);
+    const row=(label,x,y,kind)=>{const same=x===y;return `<tr><td>${label}</td><td>${esc(x)}</td><td>${esc(y)}</td><td class="${same?'ok':kind==='no'?'bad':kind==='soft'?'warn':''}">${same?'✓ Same':kind==='no'?'✗ Different: not fair':kind==='soft'?'! Different: caution':'Different: this is the change under test'}</td></tr>`};
+    const diff=key=>shared.filter(n=>a.cases[n][key]!==b.cases[n][key]);
+    const sum=(key,kind,label)=>{const d=diff(key);return `<tr><td>${label}</td><td colspan="2">${d.length?esc(d.join(', ')):`All ${shared.length} shared cases`}</td><td class="${d.length?(kind==='no'?'bad':''):'ok'}">${d.length?(kind==='no'?'✗ Different: not fair':'Different: this is the change under test'):'✓ Same'}</td></tr>`};
+    h+=`<h2>Is the comparison fair?</h2><div class="scroll"><table><tr><th>Item</th><th>${esc(a.id)}</th><th>${esc(b.id)}</th><th>Result</th></tr>`+
+      fixed.map(([k,l])=>row(l,a[k],b[k],'no')).join('')+loose.map(([k,l])=>row(l,a[k],b[k],'soft')).join('')+
+      sum('case_sha','no','Case files')+sum('skill_sha','test','Skill files')+'</table></div>';
+  }
+  h+=`<h2>Scores</h2><p class="soft">Scores are from 0 to 1. Select a case to read its prompt, checks and answers.</p>
+  <div class="scroll"><table><tr><th>Case</th><th>Skill</th><th class="n">With skill</th><th class="n">Without</th>${b?'<th class="n">With, compared run</th><th class="n">Without, compared run</th><th>Fair?</th>':''}<th>Checks that failed with the skill</th></tr>`;
+  for(const n of names){
+    const c=a.cases[n],o=b?.cases[n],f=b&&fairness(a,b,n),bad=failed(c);
+    h+=`<tr class="${n===state.case?'on':''}"><td><button class="pick" data-case="${esc(n)}">${esc(n)}</button></td><td>${esc(c.skill)}</td><td class="n"><b>${score(c.with)}</b></td><td class="n">${score(c.without)}</td>${b?`<td class="n">${score(o?.with)}</td><td class="n">${score(o?.without)}</td><td class="${cls[f.level]}">${esc(f.text)}</td>`:''}<td class="${bad.length?'bad':'ok'}">${bad.length?'✗ '+esc(bad.join(', ')):'✓ None'}</td></tr>`;
+  }
+  h+='</table></div><div id="detail"></div>';
+  h+=`<h2>All runs</h2><p class="soft">Score with the skill. A star shows that the case files are not the same as in the newest run, so you cannot compare it.</p>`+history();
+  el.innerHTML=h;
+  $('#run').onchange=e=>{state.run=e.target.value;state.cmp=partner(state.run);draw()};
+  $('#cmp').onchange=e=>{state.cmp=e.target.value;draw()};
+  el.querySelectorAll('[data-case]').forEach(x=>x.onclick=()=>{state.case=x.dataset.case;draw();$('#detail').scrollIntoView({block:'start'})});
+  drawDetail(a,b);
+}
+function history(){
+  const names=[...new Set(runs.flatMap(r=>Object.keys(r.cases)))].sort();
+  return `<div class="scroll"><table><tr><th>Case</th>${runs.map(r=>`<th class="n">${esc(r.id)}<br>${esc(r.model)}</th>`).join('')}</tr>`+
+  names.map(n=>{const last=runs.filter(r=>r.cases[n]).at(-1).cases[n].case_sha;
+    return `<tr><td>${esc(n)}</td>${runs.map(r=>{const c=r.cases[n];return `<td class="n">${c?score(c.with)+(c.case_sha===last?'':' *'):'–'}</td>`}).join('')}</tr>`}).join('')+
+  `<tr><td>Cost at API prices</td>${runs.map(r=>`<td class="n">$${r.cost_usd.toFixed(2)}</td>`).join('')}</tr></table></div>`;
+}
+function drawDetail(a,b){
+  const n=state.case,c=a.cases[n],o=b?.cases[n],prompt=c.files['prompt.md'].replace(/^---[\s\S]*?\n---\n/,'').trim();
+  let h=`<h2>${esc(n)}</h2><details open><summary>Prompt</summary><pre>${esc(prompt)}</pre></details>`;
+  const extra=Object.entries(c.files).filter(([f])=>!f.startsWith('graders/')&&f!=='prompt.md');
+  if(extra.length) h+=`<details><summary>Setup files</summary>${extra.map(([f,t])=>`<p>${esc(f)}</p><pre>${esc(t)}</pre>`).join('')}</details>`;
+  h+=`<h3>Checks</h3><div class="scroll"><table><tr><th>Check</th><th>Type</th><th class="n">Weight</th><th class="n">With skill</th><th class="n">Without</th>${o?'<th class="n">With, compared run</th><th class="n">Chance</th>':''}</tr>`;
+  for(const g of Object.keys(c.weights)){
+    const i=graderInfo(c,g),w=tally(c,'with',g),p=o&&tally(o,'with',g);
+    const scored=c.arms.with?.some(r=>r.graders[g]?.scored);
+    h+=`<tr><td><details><summary>${esc(g)}</summary><pre>${esc(i.text)}</pre></details></td><td>${esc(i.type)}</td><td class="n">${scored?c.weights[g]:'not scored'}</td><td class="n">${mark(w)}</td><td class="n">${mark(tally(c,'without',g))}</td>${o?`<td class="n">${mark(p)}</td><td class="n">${pct(chance(w,p))}</td>`:''}</tr>`;
+  }
+  h+='</table></div>'+(o?'<p class="soft">Chance: the probability of a gap of this size if nothing changed. Less than 5% is strong evidence.</p>':'');
+  const list=[];
+  const add=(r,x,tag)=>{for(const arm of ['with','without'])(x?.arms[arm]??[]).forEach((run,i)=>list.push({run,c:x,name:`${tag}${arm==='with'?'With skill':'Without skill'}, run ${i+1} (${score(run.score)})`}))};
+  add(a,c,'');if(o) add(b,o,'Compared run: ');
+  const second=o?list.findIndex(x=>x.name.startsWith('Compared')):list.findIndex(x=>x.name.startsWith('Without'));
+  h+='<h3>Answers</h3><div class="panes">'+[0,Math.max(second,0)].map((d,i)=>`<div class="pane"><select aria-label="Answer ${i+1}">${list.map((x,j)=>`<option value="${j}"${j===d?' selected':''}>${esc(x.name)}</option>`).join('')}</select><div></div></div>`).join('')+'</div>';
+  $('#detail').innerHTML=h;
+  document.querySelectorAll('#detail .pane').forEach(p=>{const s=p.firstChild,show=()=>{p.lastChild.innerHTML=answer(list[s.value].run)};s.onchange=show;show()});
+}
+function answer(r){
+  const g=Object.entries(r.graders).map(([n,x])=>`<li><span class="${x.passed?'ok':'bad'}">${x.passed?'✓':'✗'}</span> ${esc(n)} <span class="soft">${esc(x.why)}</span>${x.evidence?`<details><summary>Text that the judge read</summary><pre>${esc(x.evidence)}</pre></details>`:''}</li>`).join('');
+  const meta=[`${r.turns} turns`,`$${r.cost_usd.toFixed(2)}`,r.seconds!=null?`${Math.round(r.seconds)} s`:''].filter(Boolean).join(' · ');
+  return `<p class="soft">${meta}</p>${r.error?`<p class="bad">Error: ${esc(r.error)}</p>`:''}`+
+  (r.answer?`<pre>${esc(r.answer)}</pre>`:'<p>The answer was not saved for this run.</p>')+
+  `<details><summary>Check results</summary><ul>${g}</ul></details>`+
+  Object.entries(r.files??{}).map(([f,t])=>`<details><summary>File: ${esc(f)}</summary><pre>${esc(t)}</pre></details>`).join('')+
+  (r.tools?`<details><summary>${r.tools.length} tool calls</summary><pre>${esc(r.tools.map(t=>t.name+' '+t.input).join('\n'))}</pre></details>`:'<p class="soft">Tool calls were not saved for this run.</p>');
+}
+
+let snap=D.usage.length-1,query='',only=false;
+function drawUsage(){
+  const el=$('#usage'),u=D.usage[snap];
+  if(!u){el.innerHTML='<p>No snapshot. Use <code>make skill-usage</code>.</p>';return}
+  el.innerHTML=`<p>Calls are Skill tool calls and typed slash commands, from ${u.since} to ${u.date}. Direct reads of a skill file are not calls.</p>
+  <div class="controls"><label>Snapshot<select id="snap">${D.usage.map((x,i)=>`<option value="${i}"${i===snap?' selected':''}>${x.date}</option>`).join('')}</select></label>
+  <label>Find a skill<input id="q" type="search" value="${esc(query)}"></label><button id="only" aria-pressed="${only}">${only?'Show all skills':'Show only tested skills'}</button></div><div id="utable" style="margin-top:14px"></div>`;
+  $('#snap').onchange=e=>{snap=+e.target.value;drawUsage()};
+  $('#q').oninput=e=>{query=e.target.value;rows()};
+  $('#only').onclick=()=>{only=!only;drawUsage()};
+  const tested=new Set(runs.flatMap(r=>Object.values(r.cases).map(c=>c.skill)));
+  const months=[];for(let y=+u.since.slice(0,4),m=+u.since.slice(5,7);;m++){if(m>12){m=1;y++}const k=`${y}-${String(m).padStart(2,'0')}`;if(k>u.date.slice(0,7))break;months.push(k)}
+  const rows=()=>{
+    const all=Object.entries(u.skills).map(([n,s])=>({n,...s,calls:s.tool+s.slash})).filter(s=>s.calls||s.read),max=Math.max(...all.map(s=>s.calls));
+    const list=all.filter(s=>s.n.toLowerCase().includes(query.toLowerCase())&&(!only||tested.has(s.n))),show=list.slice(0,query||only?200:40);
+    const spark=s=>{const top=Math.max(1,...months.map(m=>s.months[m]??0));return `<svg class="spark" width="${months.length*9}" height="24" role="img" aria-label="Calls by month">${months.map((m,i)=>{const v=s.months[m]??0,t=v?Math.max(2,v/top*24):0;return `<rect x="${i*9}" y="${24-t}" width="7" height="${t}"><title>${m}: ${v}</title></rect>`}).join('')}</svg>`};
+    $('#utable').innerHTML=`<div class="scroll"><table><tr><th>Skill</th><th class="n">Calls</th><th style="width:28%"></th><th>${months[0]} to ${months.at(-1)}</th><th class="n">Sessions</th><th class="n">Direct reads</th><th>Last call</th><th>Tested</th></tr>${show.map(s=>`<tr><td>${esc(s.n)}</td><td class="n">${s.calls}</td><td><div class="bar" style="width:${s.calls/max*100}%;margin-top:7px"></div></td><td>${spark(s)}</td><td class="n">${s.sessions}</td><td class="n">${s.read}</td><td style="white-space:nowrap">${s.last??'–'}</td><td>${tested.has(s.n)?'✓ Yes':''}</td></tr>`).join('')}</table></div><p class="soft">${show.length} of ${all.length} skills. Each small chart has its own scale.</p>`;
+  };rows();
+}
+
+function markdown(src){
+  const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  const L=src.split('\n');let out='',i=0;
+  const special=l=>/^(#|\||```|- |\d+\. )/.test(l.trim());
+  const code=()=>{const pad=L[i].match(/^ */)[0].length;let t=[];i++;while(i<L.length&&!L[i].trim().startsWith('```'))t.push(L[i++].slice(pad));i++;return `<pre>${esc(t.join('\n'))}</pre>`};
+  while(i<L.length){
+    const l=L[i];
+    if(!l.trim()){i++;continue}
+    if(l.startsWith('```')){out+=code();continue}
+    const hd=l.match(/^(#+) (.*)/);if(hd){const k=Math.min(hd[1].length+(hd[1].length===1?1:0),3);out+=`<h${k}>${inl(hd[2])}</h${k}>`;i++;continue}
+    if(l.startsWith('|')){const r=[];while(L[i]?.startsWith('|'))r.push(L[i++].slice(1,-1).split('|').map(x=>inl(x.trim())));out+=`<div class="scroll"><table><tr>${r[0].map(x=>`<th>${x}</th>`).join('')}</tr>${r.slice(2).map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table></div>`;continue}
+    const li=l.match(/^(- |\d+\. )/);
+    if(li){const tag=li[1]==='- '?'ul':'ol',re=tag==='ul'?/^- /:/^\d+\. /;out+=`<${tag}>`;
+      while(i<L.length&&re.test(L[i])){let t=[L[i++].replace(re,'')],x='';
+        while(i<L.length){if(!L[i].trim()){if(/^ {2,}\S/.test(L[i+1]??'')){i++;continue}if(re.test(L[i+1]??''))i++;break}
+          if(L[i].trim().startsWith('```')){x+=code();continue}
+          if(/^ {2,}\S/.test(L[i]))t.push(L[i++].trim());else break}
+        out+=`<li>${inl(t.join(' '))}${x}</li>`}
+      out+=`</${tag}>`;continue}
+    const t=[];while(i<L.length&&L[i].trim()&&(!t.length||!special(L[i])))t.push(L[i++]);out+=`<p>${inl(t.join(' '))}</p>`;
+  }
+  return out;
+}
+function drawMethod(){
+  const p=D.method.match(/```text\n([\s\S]*?)```/)?.[1]??'',cmd=`cd ${D.root}\nmake skill-usage\nmake skill-evals`;
+  $('#method').innerHTML=`<div class="method"><h2>Run it again</h2><p>These commands count the skill use, run all cases and build this report again.</p><pre>${esc(cmd)}</pre>
+  <div class="controls" style="margin-top:10px"><button id="c1">Copy the commands</button><button id="c2">Copy the prompt for an agent</button><span id="said" role="status" class="soft"></span></div>${markdown(D.method)}</div>`;
+  const copy=async t=>{try{await navigator.clipboard.writeText(t);$('#said').textContent='Copied.'}catch{$('#said').textContent='The browser did not allow the copy. Select the text instead.'}};
+  $('#c1').onclick=()=>copy(cmd);$('#c2').onclick=()=>copy(`Repository: ${D.root}\n\n${p}`);
+}
+function draw(){
+  drawResults();
+  for(const t of ['results','usage','method'])$('#'+t).hidden=t!==state.tab;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
+  try{window.history.replaceState(null,'','#'+new URLSearchParams(state))}catch{}
+}
+const saved=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+if(['results','usage','method'].includes(saved.tab))state.tab=saved.tab;
+state.run=byId[saved.run]?saved.run:defaults();
+state.cmp=byId[saved.run]&&'cmp' in saved&&(saved.cmp===''||byId[saved.cmp])?saved.cmp:partner(state.run);
+state.case=saved.case??'';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;draw()});
+$('#lead').textContent=`${runs.length} saved runs. Each case runs with the plugin and without it, on the same model.`;
+$('#foot').textContent=`Report built ${D.built}. It contains private usage counts: do not publish it.`;
+drawUsage();drawMethod();draw();
+</script>
+</body>
+</html>

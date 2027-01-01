@@ -222,10 +222,9 @@ required deliverable: for each AC line item, produce a runnable test.
    naming convention, and directory layout (e.g. `pytest` + `tests/`,
    Jest/Vitest + `*.test.ts`, Go's `_test.go`). Match existing conventions —
    do not introduce a new framework.
-   - No test setup and no code to test yet (pure planning/ticket context)?
-     Say so explicitly and emit test **stubs** (skipped/pending tests named
-     after each scenario) instead of full implementations, so the mapping
-     from AC to test exists even before the feature is built.
+   - Criteria for a ticket, or no code to test yet? Skip this phase. Output
+     only the criteria, ready to paste, and say in one sentence that tests
+     come with the implementation. Write stubs only if the user asks.
 2. **Map 1:1 from criteria to tests.**
    - Gherkin: each `Scenario:` → one test function. Given/When/Then map to
      arrange/act/assert.

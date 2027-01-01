@@ -17,3 +17,16 @@ verify-distribution:
 
 verify:
 	uv run --frozen pytest
+
+# Skill evals call a model and use the signed-in Claude subscription.
+# Read evals/METHODOLOGY.md before you compare two runs.
+.PHONY: skill-usage skill-evals skill-report
+skill-usage:
+	python3 evals/tools/skill_usage.py --save
+
+skill-evals:
+	python3 evals/tools/run.py --save $(if $(SKILL),--skill $(SKILL))
+	python3 evals/tools/report.py
+
+skill-report:
+	python3 evals/tools/report.py
