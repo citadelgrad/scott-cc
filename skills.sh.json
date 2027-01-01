@@ -25,7 +25,6 @@
       "skills": [
         "tdd",
         "property-based-testing",
-        "karpathy-guidelines",
         "verified-implementation"
       ]
     },
@@ -34,6 +33,7 @@
       "description": "Stress-test proposals and review changes through focused quality lenses.",
       "skills": [
         "grill-me",
+        "long-run",
         "adversarial-reviewer",
         "thermo-nuclear",
         "google-standard",
@@ -47,8 +47,7 @@
       "description": "Work faster with modern CLI tools, documentation lookup, and context management.",
       "skills": [
         "delegate-first",
-        "context-file-optimizer",
-        "skillopt-sleep-learned"
+        "context-file-optimizer"
       ]
     },
     {

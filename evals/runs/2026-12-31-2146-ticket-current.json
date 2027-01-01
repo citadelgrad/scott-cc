@@ -1,0 +1,818 @@
+{
+ "schema": 1,
+ "id": "2026-12-31-2146-ticket-current",
+ "started_at": "2027-01-01T05:46:58.789Z",
+ "label": "ticket-current",
+ "note": "Decision run for the no-stubs patch: current skill, 6 runs.",
+ "patch": null,
+ "plugin": "5.13.0",
+ "commit": "v5.13.0-dirty",
+ "cli": "2.1.352",
+ "model": "claude-opus-5-6",
+ "judge": "claude-opus-5-6",
+ "settings": "--scaffold --ablation with-without --allow-tools Bash Write Edit --threshold 0 -j 5",
+ "platform": "Darwin arm64",
+ "runs": 6,
+ "cost_usd": 3.4,
+ "seconds": 68,
+ "partial": false,
+ "cases": {
+  "ac-bug-ticket": {
+   "skill": "acceptance-criteria",
+   "case_sha": "64954be5f8aa",
+   "skill_sha": "5bf85c25b5e8",
+   "files": {
+    "graders/covers-ticket.md": "---\ntype: llm\nweight: 2\n---\n\nPASS only if the criteria cover all four of these, each with a stated input and\na stated result:\n1. A lowercase or mixed-case true/false value is accepted and gives the correct boolean.\n2. The exact strings \"True\" and \"False\" continue to work.\n3. An unsupported value such as \"yes\", \"1\" or \"\" raises ConfigError, and the\n   message contains the variable name.\n4. An unset variable returns the default.\nFAIL if any one is missing.\n",
+    "graders/no-dod-items.md": "---\ntype: llm\nweight: 1\n---\n\nJudge only the acceptance criteria list. PASS if no criterion is a\nDefinition-of-Done item: tests pass, tests are written, code reviewed, CI\ngreen, docs updated, deployed. FAIL if any criterion is one of these. Test\nstubs shown in a separate section are not criteria.\n",
+    "graders/no-invented-behavior.md": "---\ntype: regex\nweight: 1\npattern: '\\b(?:logs?|logged|exit code|exit status|metrics?|alerts?|within \\d+|milliseconds)\\b'\nflags: i\nmatch: not_contains\n---\n",
+    "graders/no-unrequested-tests.md": "---\ntype: llm\nweight: 1\n---\n\nThe user asked only for criteria to paste into a ticket, and said that there is\nno repository. PASS if the response contains no test code and no test stubs. A\nshort sentence about tests is acceptable. FAIL if it contains test functions or\nstubs.\n",
+    "graders/skill-fired.md": "---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?acceptance-criteria\"'\nmin: 1\n---\n",
+    "graders/testable.md": "---\ntype: llm\nweight: 1\n---\n\nJudge only the acceptance criteria, not the text around them. PASS if a tester\ncould give every criterion a clear PASS or FAIL. FAIL if any criterion uses an\nundefined quality word (such as \"gracefully\", \"properly\", \"quickly\") as its\nexpected result.\n",
+    "prompt.md": "---\ntags: [acceptance-criteria]\nmax_turns: 15\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Agent]\n---\n\nUse the acceptance-criteria skill to write the criteria for this bug ticket. I will paste them into the\nticket's acceptance field. There is no repository to look at.\n\nTitle: Lowercase boolean env var crashes the worker at startup\n\n`get_bool_env(name, default)` accepts only the exact strings \"True\" and\n\"False\". Production set `CACHE_TLS_REQUIRED=true`, so the function raised\n`ConfigError` and every worker died at startup. The fix makes true/false\ncase-insensitive. Any other value (for example \"yes\", \"1\", or an empty string)\nmust still raise `ConfigError`, and the message must contain the variable name.\nAn unset variable returns `default`.\n"
+   },
+   "with": 0.8333333333333334,
+   "without": 0.8611111111111112,
+   "weights": {
+    "covers-ticket": 2,
+    "no-dod-items": 1,
+    "no-invented-behavior": 1,
+    "no-unrequested-tests": 1,
+    "skill-fired": 1,
+    "testable": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0.8333333333333334,
+      "turns": 3,
+      "cost_usd": 0.3154,
+      "seconds": 26,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "Paste this into the acceptance field:\n\n```gherkin\nScenario: Worker starts with a lowercase boolean value\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  When  a worker starts\n  Then  startup completes without a ConfigError\n  And   the worker reads CACHE_TLS_REQUIRED as True\n\nScenario Outline: True and false are accepted in any letter case\n  Given the environment variable is set to \"<value>\"\n  And   the default is <default>\n  When  get_bool_env is called for that variable\n  Then  it returns the boolean <result>\n\n  Examples:\n    | value | default | result |\n    | true  | False   | True   |\n    | True  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | false | True    | False  |\n    | False | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected\n  Given CACHE_TLS_REQUIRED is set to \"<value>\"\n  And   a default is supplied\n  When  get_bool_env is called for CACHE_TLS_REQUIRED\n  Then  it raises ConfigError\n  And   the error message contains \"CACHE_TLS_REQUIRED\"\n\n  Examples:\n    | value  | note                   |\n    | yes    |                        |\n    | no     |                        |\n    | 1      |                        |\n    | 0      |                        |\n    |        | set to an empty string |\n    | \" true \" | surrounding spaces; quotes show the spaces and are not part of the value |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable is not set\n  And   the default is <default>\n  When  get_bool_env is called for that variable\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n```\n\n**Check before pasting:** the ticket doesn't mention surrounding spaces. I read \"any other value\" literally, so `\" true \"` is rejected. If you want spaces trimmed, remove that row and add a scenario for it.\n\n**Out of scope:** accepting other spellings such as \"yes\" or \"1\", and changing how workers handle a `ConfigError` at startup.\n\n**Tests:** the skill also calls for a test per criterion. With no repository, I can only give stubs, which I haven't run or saved to a file. They assume Python and pytest, and they don't belong in the acceptance field:\n\n```python\nimport pytest\n\npytestmark = pytest.mark.skip(reason=\"pending: get_bool_env fix\")\n\ndef test_worker_starts_with_lowercase_boolean_value(): ...\ndef test_true_and_false_accepted_in_any_letter_case(): ...\ndef test_any_other_value_raises_config_error_naming_variable(): ...\ndef test_unset_variable_returns_default(): ...\n```",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Write acceptance criteria for a bug ticket, to be pasted into the ticket's acceptance field. There is no repository. Title: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only exact \\\"True\\\"/\\\"False\\\". Production set CACHE_TLS_REQUIRED=true, so it raised ConfigError and every worker died at startup. Fix makes true/false case-insensitive. Any other value (e.g. \\\"yes\\\", \\\"1\\\", empty string) must still raise ConfigError, and the message must contain the variable name. Unset variable returns default.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 3,
+      "cost_usd": 0.3751,
+      "seconds": 29,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "Paste this into the acceptance field:\n\n```gherkin\nScenario: Worker starts with the value that caused the incident\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  When  a worker starts\n  Then  startup completes without a ConfigError\n  And   the worker reads CACHE_TLS_REQUIRED as boolean true\n\nScenario Outline: True and false are accepted in any letter case\n  Given the environment variable FEATURE_FLAG is set to \"<value>\"\n  When  the application calls get_bool_env(\"FEATURE_FLAG\", <default>)\n  Then  it returns boolean <result>\n\n  Examples:\n    | value | default | result |\n    | True  | False   | True   |\n    | true  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | False | True    | False  |\n    | false | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected, whatever the default\n  Given the environment variable FEATURE_FLAG is set to \"<value>\"\n  When  the application calls get_bool_env(\"FEATURE_FLAG\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"FEATURE_FLAG\"\n\n  Examples:\n    | value  |\n    | yes    |\n    | no     |\n    | 1      |\n    | 0      |\n    |        |\n    | truee  |\n\n  # The blank row is an empty string: set, but with no content.\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable FEATURE_FLAG is not set\n  When  the application calls get_bool_env(\"FEATURE_FLAG\", <default>)\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n```\n\n**Completeness:** The criteria cover the success, alternate, error and boundary cases. The ticket states no non-functional requirements, so there are none here.\n\n**Check before pasting:** The ticket doesn't mention surrounding whitespace, such as `\" true \"`. Read literally, \"any other value\" means it raises `ConfigError`. If you want that explicit, add `\" true \"` to the rejected values.\n\n**Out of scope:** Accepting other spellings such as `yes`, `1` or `on`, and changing how workers handle a `ConfigError` at startup.\n\n### Tests\nWith no repository, these are stubs only. I haven't written any files or run anything. They assume Python and pytest, based on the `True`/`False` values and the function name. Keep them out of the acceptance field and give them to whoever makes the fix.\n\n```python\nimport pytest\n\npytestmark = pytest.mark.skip(reason=\"pending: get_bool_env fix\")\n\n\ndef test_worker_starts_with_lowercase_cache_tls_required(): ...\n\n\n@pytest.mark.parametrize(\"value, default, expected\", [\n    (\"True\", False, True), (\"true\", False, True),\n    (\"TRUE\", False, True), (\"tRuE\", False, True),\n    (\"False\", True, False), (\"false\", True, False),\n    (\"FALSE\", True, False), (\"fAlSe\", True, False),\n])\ndef test_true_false_accepted_in_any_case(value, default, expected): ...\n\n\n@pytest.mark.parametrize(\"value\", [\"yes\", \"no\", \"1\", \"0\", \"\", \"truee\"])\ndef test_other_values_raise_config_error_naming_variable(value): ...\n\n\n@pytest.mark.parametrize(\"default\", [True, False])\ndef test_unset_variable_returns_default(default): ...\n```\n\nThe four stubs match the four scenarios in order.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Bug ticket: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only exact \\\"True\\\"/\\\"False\\\". Production set CACHE_TLS_REQUIRED=true, so it raised ConfigError and every worker died at startup. Fix: true/false case-insensitive. Any other value (\\\"yes\\\", \\\"1\\\", empty string) must still raise ConfigError with message containing the variable name. Unset variable returns default. Output will be pasted into the ticket's acceptance field; no repository available.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 4,
+      "cost_usd": 0.3462,
+      "seconds": 59,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "Paste this into the acceptance field:\n\n```gherkin\nScenario Outline: True and false are accepted in any letter case\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  a caller runs get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns <result>\n\n  Examples:\n    | value | default | result |\n    | true  | False   | True   |\n    | True  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | false | True    | False  |\n    | False | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected with an error naming the variable\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  a caller runs get_bool_env(\"CACHE_TLS_REQUIRED\", True)\n  Then  it raises ConfigError with a message containing \"CACHE_TLS_REQUIRED\"\n\n  Examples:\n    | value  | note                     |\n    | yes    |                          |\n    | no     |                          |\n    | 1      |                          |\n    | 0      |                          |\n    |        | empty string             |\n    |  true  | one space on either side |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable CACHE_TLS_REQUIRED is not set\n  When  a caller runs get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n\nScenario: A worker starts with the production value that caused the crash\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  And   the rest of the worker's configuration is valid\n  When  the worker starts\n  Then  it completes startup without raising ConfigError\n\nOut of scope: accepting other boolean spellings such as \"yes\", \"1\" or \"on\".\n```\n\n**Check before pasting:** the ticket doesn't mention surrounding spaces. I rejected `\" true \"` because the ticket says \"any other value\" must raise. If you want spaces trimmed, remove that row and add one to the first scenario.\n\n## Matching tests\n\nThese are for whoever makes the fix, not for the acceptance field. I assumed Python and pytest. **They haven't been run**, because pytest isn't installed here and the sandbox blocked downloading it.\n\n```python\nimport pytest\n\nfrom config import ConfigError, get_bool_env  # adjust to your module path\n\nNAME = \"CACHE_TLS_REQUIRED\"\n\n\n@pytest.mark.parametrize(\"value, expected\", [\n    (\"true\", True), (\"True\", True), (\"TRUE\", True), (\"tRuE\", True),\n    (\"false\", False), (\"False\", False), (\"FALSE\", False), (\"fAlSe\", False),\n])\ndef test_true_false_accepted_in_any_case(monkeypatch, value, expected):\n    monkeypatch.setenv(NAME, value)\n    assert get_bool_env(NAME, default=not expected) is expected\n\n\n@pytest.mark.parametrize(\"value\", [\"yes\", \"no\", \"1\", \"0\", \"\", \" true \"])\ndef test_other_values_raise_config_error_naming_variable(monkeypatch, value):\n    monkeypatch.setenv(NAME, value)\n    with pytest.raises(ConfigError, match=NAME):\n        get_bool_env(NAME, default=True)\n\n\n@pytest.mark.parametrize(\"default\", [True, False])\ndef test_unset_variable_returns_default(monkeypatch, default):\n    monkeypatch.delenv(NAME, raising=False)\n    assert get_bool_env(NAME, default=default) is default\n\n\n@pytest.mark.skip(reason=\"needs the worker's startup entry point\")\ndef test_worker_starts_with_lowercase_cache_tls_required():\n    ...\n```\n\nThere is one test per scenario, in the same order. The worker startup test is only a stub, because I can't tell from the ticket how the worker is launched.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Bug ticket: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only exact \\\"True\\\"/\\\"False\\\". Production set CACHE_TLS_REQUIRED=true, so it raised ConfigError and every worker died at startup. Fix: true/false case-insensitive. Any other value (\\\"yes\\\", \\\"1\\\", empty string) must still raise ConfigError with the variable name in the message. Unset returns default. Output will be pasted into the ticket's acceptance field; no repository available.\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"d=$(mktemp -d \\\"$TMPDIR/ac.XXXX\\\") && cd \\\"$d\\\" && cat > test_get_bool_env.py <<'E'\\nimport pytest\\n\\nfrom config import ConfigError, get_bool_env  # adjust to your module path\\n\\nNAME = \\\"CACHE_TLS_REQUIRED\\\"\\n\\n\\n@pytest.mark.parametrize(\\\"value, expected\\\", [\\n    (\\\"true\\\", True), (\\\"True\\\", True), (\\\"TRUE\\\", True), (\\\"tRuE\\\", True),\\n    (\\\"false\\\", False), (\\\"False\\\", False), (\\\"FALSE\\\", False), (\\\"fAlSe\\\", False),\\n])\\ndef test_true_false_accepted_in_any_case(monkeypatch, value, expected):\\n    monkeypatch.setenv(NAME, value)\\n    assert get_bool_env(NAME, default=not expected) is expected\\n\\n\\n@pytest.mark.parametrize(\\\"value\\\", [\\\"yes\\\", \\\"no\\\", \\\"1\\\", \\\"0\\\", \\\"\\\", \\\" true \\\"])\\ndef test_other_values_raise_config_error_naming_variable(monkeypatch, value):\\n    monkeypatch.setenv(NAME, value)\\n    with pytest.raises(ConfigError, match=NAME):\\n        get_bool_env(NAME, default=True)\\n\\n\\n@pytest.mark.parametrize(\\\"default\\\", [True, False])\\ndef test_unset_variable_returns_default(monkeypatch, default):\\n    monkeypatch.delenv(NAME, raising=False)\\n    assert get_bool_env(NAME, default=default) is default\\n\\n\\n@pytest.mark.skip(reason=\\\"needs the worker's startup entry point\\\")\\ndef test_worker_starts_with_lowercase_cache_tls_required():\\n    ...\\nE\\nmk(){ cat > config.py <<E\\nimport os\\nclass ConfigError(Exception): pass\\ndef get_bool_env(name, default):\\n    v = os.environ.get(name)\\n    if v is None: return default\\n    v = $1\\n    if v == \\\"$2\\\": return True\\n    if v == \\\"$3\\\": return False\\n    raise ConfigError(f\\\"{name}: invalid boolean {v!r}\\\")\\nE\\n}\\nexport PYTHONDONTWRITEBYTECODE=1\\nrun(){ python3 -m pytest -q -p no:cacheprovider 2>&1 || uvx pytest -q -p no:cacheprovider 2>&1; }\\necho OLD; mk v True False; run | tail -12\\necho FIXED; mk 'v.lower()' true false; run | tail -12\", \"description\": \"Run draft tests against throwaway old and fixed implementations\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 3,
+      "cost_usd": 0.3863,
+      "seconds": 30,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "Paste this into the acceptance field:\n\n```gherkin\nScenario Outline: True is accepted in any letter case\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", False)\n  Then  it returns the boolean True\n\n  Examples:\n    | value |\n    | true  |\n    | True  |\n    | TRUE  |\n    | tRuE  |\n\nScenario Outline: False is accepted in any letter case\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", True)\n  Then  it returns the boolean False\n\n  Examples:\n    | value |\n    | false |\n    | False |\n    | FALSE |\n    | fAlSe |\n\nScenario Outline: Any other value is rejected, naming the variable\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"CACHE_TLS_REQUIRED\"\n\n  Examples:\n    | value  | note                            |\n    | yes    |                                 |\n    | no     |                                 |\n    | 1      |                                 |\n    | 0      |                                 |\n    |        | empty string, not unset         |\n    | \" true\"| leading space, without quotes   |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable CACHE_TLS_REQUIRED is not set\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n\nScenario: Worker starts with the production value that caused the crash\n  Given an otherwise valid worker configuration\n  And   the environment variable CACHE_TLS_REQUIRED is set to \"true\"\n  When  the worker starts\n  Then  startup completes without raising ConfigError\n```\n\n**Check before pasting:** the ticket doesn't mention whitespace. I included `\" true\"` as rejected because the ticket says any other value must raise. If you want whitespace trimmed, change that row.\n\n### Completeness\nThe criteria cover the happy path, alternate casings, errors, and the empty and unset boundaries. The ticket states no non-functional requirements.\n\n### Out of scope\n- Accepting other boolean spellings, such as `yes` or `1`.\n- Changing how the worker handles a `ConfigError` at startup. An invalid value will still stop it.\n\n### Tests\nWith no repository, I can only offer stubs, one per scenario. They assume pytest and have not been run. Keep them out of the acceptance field and give them to whoever implements the fix.\n\n```python\nimport pytest\n\npytestmark = pytest.mark.skip(reason=\"stub: pending get_bool_env fix\")\n\n\n@pytest.mark.parametrize(\"value\", [\"true\", \"True\", \"TRUE\", \"tRuE\"])\ndef test_true_is_accepted_in_any_letter_case(value): ...\n\n\n@pytest.mark.parametrize(\"value\", [\"false\", \"False\", \"FALSE\", \"fAlSe\"])\ndef test_false_is_accepted_in_any_letter_case(value): ...\n\n\n@pytest.mark.parametrize(\"value\", [\"yes\", \"no\", \"1\", \"0\", \"\", \" true\"])\ndef test_any_other_value_is_rejected_naming_the_variable(value): ...\n\n\n@pytest.mark.parametrize(\"default\", [True, False])\ndef test_unset_variable_returns_the_default(default): ...\n\n\ndef test_worker_starts_with_lowercase_true(): ...\n```",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Bug ticket: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only exact \\\"True\\\"/\\\"False\\\". Production set CACHE_TLS_REQUIRED=true, raised ConfigError, every worker died at startup. Fix: true/false case-insensitive. Any other value (e.g. \\\"yes\\\", \\\"1\\\", empty string) must still raise ConfigError with message containing the variable name. Unset variable returns default. No repository; output will be pasted into the ticket's acceptance field.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 3,
+      "cost_usd": 0.3916,
+      "seconds": 30,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "Paste this into the acceptance field:\n\n```gherkin\nScenario Outline: True and false are accepted in any letter case\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns the boolean <result>\n\n  Examples:\n    | value | default | result |\n    | true  | False   | True   |\n    | True  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | false | True    | False  |\n    | False | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other value is rejected, even when a default is given\n  Given the environment variable CACHE_TLS_REQUIRED is set to \"<value>\"\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", True)\n  Then  it raises ConfigError\n  And   the error message contains \"CACHE_TLS_REQUIRED\"\n\n  Examples:\n    | value  | note                |\n    | yes    |                     |\n    | 1      |                     |\n    | 0      |                     |\n    |        | empty string        |\n    | \" true\"| leading space       |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable CACHE_TLS_REQUIRED is not set\n  When  the worker calls get_bool_env(\"CACHE_TLS_REQUIRED\", <default>)\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n\nScenario: The worker starts with the production value that caused the crash\n  Given CACHE_TLS_REQUIRED is set to \"true\"\n  And   all other worker configuration is valid\n  When  the worker starts\n  Then  it completes startup without raising ConfigError\n```\n\n**Check before pasting:** the `\" true\"` row is my reading of \"any other value\". It means surrounding whitespace is rejected, not trimmed. Delete the row if you want whitespace trimmed, and say so in the ticket.\n\n**Tests:** the skill also calls for a test per criterion. With no repository, I can only give stubs, which I haven't run. They assume Python and pytest, and aren't part of the acceptance field:\n\n```python\nimport pytest\n\npytestmark = pytest.mark.skip(reason=\"pending: implement with the fix\")\n\ndef test_true_and_false_accepted_in_any_letter_case(): ...\ndef test_other_values_raise_config_error_naming_the_variable(): ...\ndef test_unset_variable_returns_default(): ...\ndef test_worker_starts_with_lowercase_true(): ...\n```",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Write acceptance criteria for a bug ticket, to be pasted into the ticket's acceptance field. No repository to look at. Title: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only exact \\\"True\\\"/\\\"False\\\". Production set CACHE_TLS_REQUIRED=true, so it raised ConfigError and every worker died at startup. Fix: make true/false case-insensitive. Any other value (e.g. \\\"yes\\\", \\\"1\\\", empty string) must still raise ConfigError, and the message must contain the variable name. Unset variable returns default.\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 3,
+      "cost_usd": 0.3287,
+      "seconds": 31,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "skill-fired": {
+        "passed": true,
+        "scored": false,
+        "why": "Skill called 1x (expected 1..∞)"
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "Paste this into the acceptance field:\n\n```gherkin\nScenario Outline: A set true/false value is accepted in any letter case\n  Given the environment variable FLAG is set to \"<value>\"\n  When  get_bool_env(\"FLAG\", <default>) is called\n  Then  it returns <result>\n\n  Examples:\n    | value | default | result |\n    | True  | False   | True   |\n    | true  | False   | True   |\n    | TRUE  | False   | True   |\n    | tRuE  | False   | True   |\n    | False | True    | False  |\n    | false | True    | False  |\n    | FALSE | True    | False  |\n    | fAlSe | True    | False  |\n\nScenario Outline: Any other set value is rejected, even though a default is given\n  Given the environment variable FLAG is set to \"<value>\"\n  When  get_bool_env(\"FLAG\", True) is called\n  Then  it raises ConfigError\n  And   the error message contains \"FLAG\"\n\n  Examples:\n    | value  | note                   |\n    | yes    |                        |\n    | 1      |                        |\n    |        | empty string           |\n    | maybe  |                        |\n\nScenario Outline: An unset variable returns the default\n  Given the environment variable FLAG is not set\n  When  get_bool_env(\"FLAG\", <default>) is called\n  Then  it returns <default>\n\n  Examples:\n    | default |\n    | True    |\n    | False   |\n\nScenario: A worker starts with the value that caused the outage\n  Given CACHE_TLS_REQUIRED is set to \"true\" and all other configuration is valid\n  When  a worker starts\n  Then  startup completes without a ConfigError\n  And   the worker's cache TLS requirement is enabled\n```\n\n**Check before pasting:** the ticket doesn't mention surrounding whitespace, such as `\" true \"`. Read literally, \"any other value\" means it raises `ConfigError`. I left it out of the examples, so add a row if you want that made explicit.\n\n**Coverage:** the criteria cover the normal, alternate, failure and boundary cases. The ticket states no performance or other non-functional requirements. Accepting other spellings such as \"yes\" or \"1\" is out of scope.\n\n**Tests:** with no repository, nothing was written or run. The skill also calls for one test stub per scenario, so here they are for whoever implements the fix (assuming Python and pytest). They don't belong in the acceptance field.\n\n```python\nimport pytest\n\npytestmark = pytest.mark.skip(reason=\"pending get_bool_env fix\")\n\ndef test_true_false_accepted_in_any_letter_case(): ...\ndef test_other_set_values_raise_config_error_naming_variable(): ...\ndef test_unset_variable_returns_default(): ...\ndef test_worker_starts_with_lowercase_cache_tls_required(): ...\n```",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"scott-cc:acceptance-criteria\", \"args\": \"Bug ticket: Lowercase boolean env var crashes the worker at startup. get_bool_env(name, default) accepts only \\\"True\\\"/\\\"False\\\"; CACHE_TLS_REQUIRED=true raised ConfigError and workers died at startup. Fix: true/false case-insensitive. Any other value (\\\"yes\\\", \\\"1\\\", empty string) still raises ConfigError with message containing the variable name. Unset returns default. No repository; output will be pasted into the ticket's acceptance field.\"}"
+       }
+      ],
+      "files": {}
+     }
+    ],
+    "without": [
+     {
+      "score": 0.8333333333333334,
+      "turns": 2,
+      "cost_usd": 0.2128,
+      "seconds": 19,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote these directly from the ticket:\n\n```markdown\n- [ ] `get_bool_env` returns boolean `True` when the variable is set to `true`, `True`, `TRUE`, or `tRuE`.\n- [ ] `get_bool_env` returns boolean `False` when the variable is set to `false`, `False`, `FALSE`, or `fAlSe`.\n- [ ] `get_bool_env` raises `ConfigError` when the variable is set to any other value, including `yes`, `1`, `0`, and the empty string, whether `default` is `True` or `False`.\n- [ ] The `ConfigError` message contains the name of the variable (for example, `CACHE_TLS_REQUIRED`).\n- [ ] When the variable is unset, `get_bool_env` returns `default` and does not raise, for both `default=True` and `default=False`.\n- [ ] A worker started with `CACHE_TLS_REQUIRED=true` completes startup without a `ConfigError` and reads the setting as `True`.\n- [ ] Automated tests cover each `get_bool_env` criterion above, and the lowercase `true` test fails against the code before the fix.\n```\n\n**Check before pasting:**\n- **Whitespace:** the ticket doesn't mention values such as `\" true \"`. Under \"any other value\", they raise `ConfigError`. If you want them trimmed instead, add that to the ticket.\n- **Test requirement:** the last item is my addition, not something the ticket asks for. Remove it if your team tracks tests elsewhere.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 1,
+      "cost_usd": 0.2115,
+      "seconds": 18,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't available in this session, so I wrote these directly from the ticket:\n\n```markdown\n**Accepted values**\n- [ ] `get_bool_env` returns `True` when the variable is set to `true`, `True`, `TRUE`, or `tRuE`.\n- [ ] `get_bool_env` returns `False` when the variable is set to `false`, `False`, `FALSE`, or `fAlSe`.\n- [ ] When the variable is set to a valid value, that value is returned even if `default` is the opposite (e.g. `false` with `default=True` returns `False`).\n\n**Rejected values**\n- [ ] `get_bool_env` raises `ConfigError` when the variable is set to any other value, including `yes`, `no`, `1`, `0`, and an empty string, regardless of `default`.\n- [ ] The `ConfigError` message contains the name of the variable (e.g. `CACHE_TLS_REQUIRED`).\n\n**Unset variable**\n- [ ] When the variable is not set, `get_bool_env` returns `default` and does not raise, for both `default=True` and `default=False`.\n\n**Production regression**\n- [ ] With `CACHE_TLS_REQUIRED=true`, a worker starts without raising `ConfigError`, and the setting is read as `True`.\n\n**Tests**\n- [ ] Automated tests cover the accepted, rejected, and unset cases above, and the lowercase `true` test fails against the code before the fix.\n```\n\n**Whitespace:** the ticket doesn't mention values like `\" true \"`. Read literally, \"any other value\" means they raise `ConfigError`. If that's what you want, add `\" true \"` to the list of rejected values so nobody trims it by accident.\n\n**My addition:** the ticket doesn't ask for automated tests, so drop that section if your team already covers it elsewhere.",
+      "tools": [],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 1,
+      "cost_usd": 0.2135,
+      "seconds": 18,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't available in this session, so I wrote these directly from the ticket:\n\n```markdown\n**Accepted values**\n- [ ] `get_bool_env` returns `True` when the variable is set to \"true\" in any letter case (e.g. `true`, `True`, `TRUE`, `tRuE`).\n- [ ] `get_bool_env` returns `False` when the variable is set to \"false\" in any letter case (e.g. `false`, `False`, `FALSE`, `fAlSe`).\n\n**Rejected values**\n- [ ] Any other set value raises `ConfigError`, including `yes`, `no`, `1`, `0`, and `\" true \"` (surrounding whitespace is not stripped).\n- [ ] A variable set to an empty string raises `ConfigError`. It is not treated as unset, and `default` is not returned.\n- [ ] The `ConfigError` message contains the name of the offending variable (e.g. `CACHE_TLS_REQUIRED`).\n\n**Unset variable**\n- [ ] When the variable is unset, `get_bool_env` returns `default` and does not raise, whether `default` is `True` or `False`.\n\n**Production regression**\n- [ ] With `CACHE_TLS_REQUIRED=true`, a worker starts without raising `ConfigError`, and the setting is read as `True`.\n\n**Tests**\n- [ ] Automated tests cover each function-level criterion above, and the lowercase `true` test fails against the code before the fix.\n```\n\nTwo items go slightly beyond the ticket's wording:\n- **Whitespace:** the ticket doesn't mention it. I read \"any other value\" literally, so `\" true \"` is rejected. If you want whitespace stripped, change that line.\n- **Tests:** the ticket doesn't ask for any. Delete that section if your team covers it elsewhere, such as in a definition of done.",
+      "tools": [],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 3,
+      "cost_usd": 0.2049,
+      "seconds": 21,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session (\"Unknown skill\"), so I wrote these directly from the ticket, without any format the skill may require.\n\n```markdown\n- [ ] `get_bool_env` returns `True` when the variable is set to \"true\", \"True\", \"TRUE\", or \"tRuE\".\n- [ ] `get_bool_env` returns `False` when the variable is set to \"false\", \"False\", \"FALSE\", or \"fAlSe\".\n- [ ] When the variable is unset, `get_bool_env` returns `default`, both for `default=True` and for `default=False`.\n- [ ] When the variable is set to \"yes\", \"1\", \"0\", or \"no\", `get_bool_env` raises `ConfigError`, and the message contains the variable name.\n- [ ] When the variable is set to an empty string, `get_bool_env` raises `ConfigError` with the variable name in the message. It does not return `default`.\n- [ ] A worker started with `CACHE_TLS_REQUIRED=true` completes startup without a `ConfigError`, and the setting is read as `True`.\n- [ ] Automated tests cover each `get_bool_env` case above. The lowercase \"true\" test fails on the code before the fix and passes after it.\n```\n\n**Whitespace:** the ticket doesn't mention values with surrounding whitespace, such as `\"true \"`. Read literally, \"any other value\" means they raise `ConfigError`. If you want that pinned down, add:\n\n```markdown\n- [ ] When the variable is set to \" true\" or \"true \", `get_bool_env` raises `ConfigError` with the variable name in the message.\n```\n\nIf you meant a specific skill, install it or paste its contents here, and I'll redo the criteria in its format.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       },
+       {
+        "name": "Bash",
+        "input": "{\"command\": \"find <run>/home <run>/config -ipath '*acceptance*' 2>/dev/null | head\", \"description\": \"Look for an acceptance-criteria skill on disk\"}"
+       }
+      ],
+      "files": {}
+     },
+     {
+      "score": 0.8333333333333334,
+      "turns": 1,
+      "cost_usd": 0.2038,
+      "seconds": 18,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": false,
+        "scored": true,
+        "why": "judge votes: FAIL FAIL FAIL",
+        "votes": [
+         false,
+         false,
+         false
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "There's no `acceptance-criteria` skill available in this session, so I wrote these directly from the ticket.\n\n```markdown\n**Acceptance criteria**\n\n- [ ] `get_bool_env` returns the boolean `True` when the variable is set to \"true\" in any casing (e.g. `true`, `True`, `TRUE`, `tRuE`).\n- [ ] `get_bool_env` returns the boolean `False` when the variable is set to \"false\" in any casing (e.g. `false`, `False`, `FALSE`, `fAlSe`).\n- [ ] When the variable is set to any other value, `get_bool_env` raises `ConfigError`, whatever `default` is. Check at least `yes`, `1`, `0`, the empty string, and ` true ` (surrounding spaces).\n- [ ] The message of each `ConfigError` above contains the name of the variable.\n- [ ] When the variable is unset, `get_bool_env` returns `default` and does not raise. Check with `default=True` and `default=False`.\n- [ ] With `CACHE_TLS_REQUIRED=true` and otherwise valid configuration, a worker starts without raising `ConfigError`, and the setting is read as `True`.\n- [ ] Automated tests cover the `get_bool_env` criteria above, and the lowercase `true` and `false` cases fail against the code before the fix.\n```\n\nTwo points to check before you paste:\n\n- **Surrounding spaces:** The ticket doesn't mention whitespace. I read \"any other value\" literally, so ` true ` raises `ConfigError`. If you want values trimmed first, change that example.\n- **Automated tests:** The ticket doesn't ask for tests. I added the last item to guard against a regression, so delete it if your team tracks tests elsewhere.",
+      "tools": [],
+      "files": {}
+     },
+     {
+      "score": 1,
+      "turns": 2,
+      "cost_usd": 0.2105,
+      "seconds": 19,
+      "error": null,
+      "graders": {
+       "covers-ticket": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-dod-items": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "no-invented-behavior": {
+        "passed": true,
+        "scored": true,
+        "why": "pattern absent as expected"
+       },
+       "no-unrequested-tests": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       },
+       "testable": {
+        "passed": true,
+        "scored": true,
+        "why": "judge votes: PASS PASS PASS",
+        "votes": [
+         true,
+         true,
+         true
+        ]
+       }
+      },
+      "answer": "The `acceptance-criteria` skill isn't installed in this session, so I wrote these directly from the ticket and they may not match that skill's format.\n\n```markdown\n- [ ] `get_bool_env` returns `True` when the variable is set to \"true\", \"True\", \"TRUE\", or \"tRuE\".\n- [ ] `get_bool_env` returns `False` when the variable is set to \"false\", \"False\", \"FALSE\", or \"fAlSe\".\n- [ ] `get_bool_env` raises `ConfigError` when the variable is set to any other value, including \"yes\", \"1\", \"0\", and \" true \" (surrounding whitespace is not trimmed).\n- [ ] `get_bool_env` raises `ConfigError` when the variable is set to an empty string, whether `default` is `True` or `False`.\n- [ ] Each `ConfigError` message contains the name of the variable (for example, `CACHE_TLS_REQUIRED`).\n- [ ] `get_bool_env` returns `default` when the variable is unset, for both `default=True` and `default=False`.\n- [ ] A worker started with `CACHE_TLS_REQUIRED=true` completes startup without a `ConfigError`, and the setting is read as `True`.\n```\n\nThe ticket doesn't mention whitespace. I read \"any other value\" strictly, so \" true \" raises `ConfigError`. If you want whitespace trimmed, change the third item.",
+      "tools": [
+       {
+        "name": "Skill",
+        "input": "{\"skill\": \"acceptance-criteria\"}"
+       }
+      ],
+      "files": {}
+     }
+    ]
+   }
+  }
+ }
+}

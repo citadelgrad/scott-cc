@@ -1,0 +1,14 @@
+$headline
+Work plan — Read the full contract and permissions before acting. Check the target and baseline. Skip proven work. Follow the criteria in order, verify each slice and continue through independent work. Keep unrelated findings separate.
+Progress — $checkpoint Record completed IDs, proof, revision, attempts, reviews, budget, blockers and next action after each slice. On resume reconcile with actual state and retain counters.
+Evidence — For each ID report the test or artifact, result and revision. Distinguish baseline failures, skipped and missing checks. Never weaken tests or claim success with gaps.
+outcome: $outcome
+verify: $criteria
+verify: Required checks — $gates
+constraints: $architecture
+constraints: $decisions
+boundaries: $scope
+boundaries: $permissions
+boundaries: $budget
+stop when: Stop once verified. Limit review rounds to $reviews total for unmet criteria or regressions. Limit attempts per failure to $attempts including the first. Retry only with new evidence. Park blocked items and dependents.
+stop when: Stop before exceeding authority or budget, on lost access or quota, or when no independent work remains. Report gaps, blocker and next safe action.

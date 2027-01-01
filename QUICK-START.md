@@ -34,6 +34,14 @@ not production-approved; a successful portable install does not promote it.
 
 This route installs skills only. See [docs/skills-cli.md](docs/skills-cli.md) for all options, locations, verification, and removal.
 
+### Try Long Run with a voice brief
+
+Select `long-run` during installation, then dictate a request like this.
+
+> Use long-run to prepare a prompt for adding CSV order imports. Finance needs totals to reconcile, and retries must never create duplicate orders. I’m unsure what to do when a row is invalid. Keep the work local.
+
+Expect one question about partial imports if the project has no policy. The skill prepares a prompt by default. Its renderer uses Python 3 and the standard library. The [evaluation lab](evaluation/long-run/README.md) stays in the repository.
+
 ### Complete Claude Code plugin
 
 ```bash
@@ -46,16 +54,14 @@ Use the plugin route when you also want Claude-specific agents, slash commands, 
 ## What You Get
 
 **Core Plugin (scott-cc)**
-- 9 slash commands (concurrency-atomicity, delegate-first, gha, google-standard, handoff, polyglot-idiom, security-cheatsheet, subtractive-review, thermo-nuclear)
-- 7 AI agents (api-debugger, backend-architect, deep-research-agent, frontend-architect, refactoring-expert, requirements-analyst, system-architect)
-- 24 skills (adversarial-reviewer, beads, delegate-first, grill-me, tdd, acceptance-criteria, verified-implementation, thinking-in-systems, emergent-behavior, and more)
+- 7 slash commands (concurrency-atomicity, delegate-first, google-standard, handoff, polyglot-idiom, subtractive-review, thermo-nuclear)
+- 1 AI agent (deep-research-agent)
+- 23 skills (adversarial-reviewer, beads, delegate-first, grill-me, long-run, tdd, acceptance-criteria, verified-implementation, thinking-in-systems, emergent-behavior, and more)
 
 **Sub-Plugins**
-- beads-epic-builder - Plan, build, and swarm beads epics (2 agents, 2 commands)
-- browser-automation - Browser testing & validation (2 agents, 2 skills)
-- research-tools - Learning guides, tech stack research (3 agents, 1 skill)
+- browser-automation - Browser testing & validation (2 skills)
+- research-tools - AI writing pattern detection (1 skill)
 - security-suite - Security advisory and scanning (2 agents, 1 skill)
-- performance-optimization - Performance engineering (1 agent)
 - mutation-testing - Mutation testing suite (5 agents, 1 skill)
 - review-panel - Multi-persona adversarial code and design review
 - variant-explorer - Parallel blind-builder implementation exploration

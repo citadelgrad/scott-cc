@@ -1,0 +1,29 @@
+{
+  "headline": "Make invoice imports atomic",
+  "outcome": "In the local billing checkout, deliver a tested change that rejects invalid CSV files without writing any invoices.",
+  "architecture": "Reuse the CSV decoder and ImportService. Validate before writing and keep all inserts inside one database transaction.",
+  "decisions": "The user chose all-or-nothing imports. Preserve the current CSV dialect and row numbering. Use a disposable test database.",
+  "scope": "Only the importer and its tests on the current branch. Leave exports and schema unchanged.",
+  "criteria": [
+    {
+      "id": "A1",
+      "expect": "Malformed quoting returns a validation error without hanging.",
+      "risks": ["parser"],
+      "tests": {"fuzz": "Add test_bad_quotes with 500 seeded truncations and broken quoted fields, bounded to 30 seconds. Require valid parse or controlled error, replay any minimal failure."}
+    },
+    {
+      "id": "A2",
+      "expect": "Valid rows preserve their values and order through decoding.",
+      "risks": ["invariant"],
+      "tests": {"property": "Add test_csv_roundtrip. Generate 100 lists of valid rows including commas and Unicode, encode with the standard CSV writer and require exact decoded equality. Save shrunk failures."}
+    },
+    {
+      "id": "A3",
+      "expect": "After A1 and A2, invalid input or a failed second insert leaves no partial invoices. Valid files import every row.",
+      "risks": ["boundary"],
+      "tests": {"integration": "Add test_atomic_import through the local service. Compare stored rows before and after each failure, then assert both rows persist for a valid pair."}
+    }
+  ],
+  "gates": ["From repo root with the local test database, python -m pytest -q must exit 0 and collect all three new tests."],
+  "reviews": 1
+}
