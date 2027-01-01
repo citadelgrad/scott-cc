@@ -30,7 +30,7 @@
     },
     "references/lenses/acceptance-criteria.md": {
       "source": "skills/acceptance-criteria/SKILL.md",
-      "sha256": "c1ee97ea0ee6e8a84d3812409b71ea1bd433d9d8a70e05ccef3ef6ffff1e3d0e"
+      "sha256": "d990d7a6c8b728ed2bde56802153af3c610059f14f334e198ea01b9fcce4f3b0"
     },
     "references/lenses/ponytail-review.md": {
       "source": "plugins/review-panel/skills/ponytail-review/SKILL.md",
